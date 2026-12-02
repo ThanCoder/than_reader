@@ -1,17 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/ui/build_context_x.dart';
+import 'package:than_reader/ui/components/t_list_tile.dart';
 
 class NovelDescMenuSheetProps {
-  final VoidCallback onEdit;
-  final VoidCallback onCompact;
-  final VoidCallback onNewChapter;
-  final bool Function() showCompactTile;
-
   const new({
     required this.onEdit,
     required this.onCompact,
-    required this.showCompactTile, required this.onNewChapter,
+    required this.showCompactTile,
+    required this.onNewChapter,
+    required this.onGoServerPage,
   });
+
+  final VoidCallback onEdit;
+  final VoidCallback onCompact;
+  final VoidCallback onNewChapter;
+  final VoidCallback onGoServerPage;
+  final bool Function() showCompactTile;
 }
 
 class NovelDescMenuSheet extends StatefulWidget {
@@ -63,6 +67,18 @@ class _NovelDescMenuSheetState extends State<NovelDescMenuSheet> {
               onTap: () {
                 context.pop();
                 widget.props.onNewChapter();
+              },
+            ),
+            TListTile.colorSchemeStyle(
+              context,
+              props: .new(
+                leading: Icon(Icons.wifi_outlined),
+                trailing: Icon(Icons.arrow_forward_ios_outlined),
+              ),
+              title: Text('Novel Server'),
+              onTap: () async {
+                context.pop();
+                widget.props.onGoServerPage();
               },
             ),
             if (widget.props.showCompactTile())

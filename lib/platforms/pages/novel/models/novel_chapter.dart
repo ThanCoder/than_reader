@@ -40,6 +40,16 @@ class NovelChapter extends IDuModel {
     };
   }
 
+  Map<String, dynamic> toApiJson() {
+    return {
+      'id': generatedId,
+      'title': title,
+      'lang': lang.name,
+      'chapter': chapter,
+      'date': date.millisecondsSinceEpoch,
+    };
+  }
+
   factory NovelChapter.fromJson(Map<String, dynamic> json) {
     return NovelChapter(
       title: json['title'],

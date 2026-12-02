@@ -128,6 +128,8 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
     setState(() {});
   }
 
+
+
   void showItemMenu(NovelChapter item) async {
     await ChapterListItemMenuSheet.show(
       context,
@@ -160,7 +162,6 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
     if (_numberSort.isTrue) {
       _list.sortChapter(smToBg: true);
     } else {
-      List;
       _list.sortChapter(smToBg: false);
     }
 

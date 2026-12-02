@@ -1,16 +1,15 @@
 import 'dart:convert';
 
 import 'package:dart_core_extensions/dart_core_extensions.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:t_client/t_client.dart';
 import 'package:than_reader/core/models/reader_file.dart';
-import 'package:than_reader/core/utils/platform_util.dart';
-import 'package:than_reader/ui/components/loader.dart';
-import 'package:than_reader/ui/dialog/error_alert_dialog.dart';
-import 'package:than_reader/platforms/pages/share_server/components/active_host_scanner_dialog.dart';
-import 'package:than_reader/platforms/pages/share_server/components/share_download_menu.dart';
-import 'package:than_reader/platforms/pages/share_server/components/share_downloader_dialog.dart';
-import 'package:than_reader/platforms/pages/share_server/components/share_grid_item.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/share_grid_list.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/share_home_menu.dart';
+import 'package:than_reader/ui/components/t_text.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/active_host_scanner_dialog.dart';
+import 'package:than_reader/ui/index.dart';
 
 String? _connectAddress;
 
@@ -110,35 +109,61 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
     setState(() {});
   }
 
+  void _showMenu() async {
+    await ShareHomeMenu.show(
+      context,
+      props: .new(
+        onCopyAddress: () async {
+          if (_connectAddress == null) return;
+          await Clipboard.setData(.new(text: _connectAddress!));
+          if (!mounted) return;
+          showSnackbar(context, '`$_connectAddress`: Copied');
+        },
+      ),
+    );
+  }
+
   ColorScheme get col => Theme.of(context).colorScheme;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Receive Page'),
-        actions: [
-          if (TPlatform.isDesktop && !isLoading)
-            IconButton(onPressed: init, icon: Icon(Icons.refresh_outlined)),
-        ],
-      ),
       body: RefreshIndicator.adaptive(
         onRefresh: init,
-        child: isLoading
-            ? Center(child: Loader())
-            : CustomScrollView(
-                physics: AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  if (_connectAddress == null)
-                    SliverFillRemaining(child: _adressNullWidget()),
-                  // search
-                  SliverToBoxAdapter(child: _search()),
-                  SliverPadding(
-                    padding: .symmetric(vertical: 10, horizontal: 15),
-                    sliver: _connectAddress == null ? null : _body,
-                  ),
-                ],
+        child: CustomScrollView(
+          physics: AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _appbar(),
+            if (isLoading) SliverFillRemaining(child: Center(child: Loader())),
+            if (!isLoading && _connectAddress == null)
+              SliverFillRemaining(child: _adressNullWidget()),
+            // search
+            if (!isLoading && _connectAddress != null)
+              SliverToBoxAdapter(child: _search()),
+            // body
+            if (!isLoading && _connectAddress != null)
+              SliverPadding(
+                padding: .symmetric(vertical: 10, horizontal: 15),
+                sliver: _body,
               ),
+          ],
+        ),
       ),
+    );
+  }
+
+  SliverAppBar _appbar() {
+    return SliverAppBar(
+      snap: true,
+      floating: true,
+      pinned: false,
+      title: TText.heading('Receive'),
+      actions: [
+        if (TPlatform.isDesktop && !isLoading)
+          IconButton(onPressed: init, icon: Icon(Icons.refresh_outlined)),
+
+        IconButton(onPressed: _showMenu, icon: Icon(Icons.more_vert_outlined)),
+      ],
     );
   }
 
@@ -202,45 +227,6 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
     if (isSearch) {
       list = result;
     }
-    return SliverGrid.builder(
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 220,
-        childAspectRatio: .68,
-        crossAxisSpacing: 2,
-        mainAxisSpacing: 2,
-      ),
-      itemCount: list.length,
-      itemBuilder: (context, index) {
-        final file = list[index];
-        return ShareGridItem(
-          file: file,
-          host: _connectAddress!,
-          onClicked: download,
-        );
-      },
-    );
-  }
-
-  void download(ReaderFile file) async {
-    final downloadF = await showModalBottomSheet<ReaderFile>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => ShareDownloadMenu(file: file),
-    );
-    if (downloadF == null) return;
-    if (!mounted) return;
-
-    final hostUr = 'http://$_connectAddress';
-    final outPath = await PlatformUtil.getOutPath(
-      '${file.name}.${file.type.extname}',
-    );
-    if (!mounted) return;
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) =>
-          ShareDownloaderDialog(hostUr: hostUr, file: file, outPath: outPath),
-    );
+    return ShareGridList(list: list, connectAddress: _connectAddress);
   }
 }

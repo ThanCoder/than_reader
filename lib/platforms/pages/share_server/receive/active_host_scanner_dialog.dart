@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:t_client/t_client.dart';
 import 'package:than_reader/ui/build_context_x.dart';
-import 'package:than_reader/platforms/pages/share_server/components/share_controller.dart';
+import 'package:than_reader/platforms/pages/share_server/send/share_controller.dart';
 
 class ActiveHostScannerDialog extends StatefulWidget {
   const new({super.key});
@@ -28,6 +28,7 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
   List<String> activeHost = [];
   bool isLoading = false;
   String? error;
+
   void init() async {
     setState(() {
       isLoading = true;
@@ -58,6 +59,13 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
     setState(() {
       isLoading = false;
     });
+  }
+
+  void _onCancel() {
+    if (isLoading) {
+      client.close();
+    }
+    context.pop();
   }
 
   ColorScheme get col => Theme.of(context).colorScheme;
@@ -122,17 +130,14 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
                       ),
               ),
         actions: [
-          if (!isLoading)
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: col.error,
-                foregroundColor: col.onError,
-              ),
-              onPressed: () {
-                context.pop();
-              },
-              child: Text('Close'),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: col.error,
+              foregroundColor: col.onError,
             ),
+            onPressed: _onCancel,
+            child: Text(isLoading ? 'Cancel' : 'Close'),
+          ),
         ],
       ),
     );

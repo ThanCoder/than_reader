@@ -27,6 +27,8 @@ class ShareController {
         'message': 'Than Reader Api Server',
         '/api': 'book file list',
         '/api/books': 'book file list',
+        '/api/adult/books': 'adult books',
+        '/api/completed/books': 'completed books',
         '/api/book-config/:id': 'book file config',
         '/api/thumbnail/:id': 'cover data',
         '/api/book/:id': 'book data && download data',
@@ -54,6 +56,17 @@ class ShareController {
       final jsonString = JsonEncoder.withIndent(' ').convert(json);
       await ctx.response.jsonString(jsonString);
     });
+    _router.get('/api/adult/books', (ctx) async {
+      final json = _allCon.adultBook.map((e) => e).toList();
+      final jsonString = JsonEncoder.withIndent(' ').convert(json);
+      await ctx.response.jsonString(jsonString);
+    });
+    _router.get('/api/completed/books', (ctx) async {
+      final json = _allCon.completedBook.map((e) => e).toList();
+      final jsonString = JsonEncoder.withIndent(' ').convert(json);
+      await ctx.response.jsonString(jsonString);
+    });
+
     _router.get('/api/thumbnail/:id', (ctx) async {
       final id = ctx.params['id'];
       if (id == null) {

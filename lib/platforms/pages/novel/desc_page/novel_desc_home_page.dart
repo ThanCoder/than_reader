@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/platforms/pages/novel/desc_page/novel_desc_menu_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/novel_util.dart';
 import 'package:than_reader/platforms/pages/novel/routes.dart';
+import 'package:than_reader/platforms/pages/novel/server/novel_server_home.dart';
 import 'package:than_reader/ui/build_context_x.dart';
 import 'package:than_reader/const_keys.dart';
 import 'package:than_reader/platforms/pages/novel/db_compact_menu.dart';
@@ -146,6 +147,13 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
     await DBCompactMenu.show(context, db);
   }
 
+  void _onGoServerPage() async {
+    if (desc == null) return;
+    await context.push(
+      builder: (context) => NovelServerHome(novelStore: db, desc: desc!),
+    );
+  }
+
   void showMenu() async {
     NovelDescMenuSheet.show(
       context,
@@ -156,6 +164,7 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
         onNewChapter: () {
           goChapterFormPage(context, box: chapterBox, lang: null);
         },
+        onGoServerPage: _onGoServerPage,
       ),
     );
   }

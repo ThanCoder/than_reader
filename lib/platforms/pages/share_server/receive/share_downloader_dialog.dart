@@ -16,6 +16,20 @@ class ShareDownloaderDialog extends StatefulWidget {
 
   @override
   State<ShareDownloaderDialog> createState() => _ShareDownloaderDialogState();
+
+  static Future<void> show(
+    BuildContext context, {
+    required String hostUr,
+    required ReaderFile file,
+    required String outPath,
+  }) {
+    return showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) =>
+          ShareDownloaderDialog(hostUr: hostUr, file: file, outPath: outPath),
+    );
+  }
 }
 
 class _ShareDownloaderDialogState extends State<ShareDownloaderDialog> {

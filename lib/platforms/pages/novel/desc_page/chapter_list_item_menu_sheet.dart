@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
 import 'package:than_reader/ui/components/scrollable_columm.dart';
+import 'package:than_reader/ui/components/t_list_tile.dart';
 import 'package:than_reader/ui/index.dart';
 
 class ChapterListItemMenuProps {
@@ -42,26 +43,25 @@ class _ChapterListItemMenuSheetState extends State<ChapterListItemMenuSheet> {
     return ScrollableColumn(
       spacing: 10,
       children: [
-        ListTile(
-          tileColor: col.surfaceContainer,
-          shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-          leading: Icon(Icons.edit_document),
+        TListTile.colorSchemeStyle(
+          context,
+          props: .new(leading: Icon(Icons.edit_document)),
           title: Text('Edit'),
           onTap: () async {
             context.pop();
             widget.props.onEdit();
           },
         ),
-        ListTile(
-          tileColor: col.surfaceContainer,
-          shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-          leading: Icon(Icons.copy_all_outlined),
+        TListTile.colorSchemeStyle(
+          context,
+          props: .new(leading: Icon(Icons.copy_all_outlined)),
           title: Text('Copy All Content Text'),
           onTap: () async {
             context.pop();
             widget.props.onCopyContentText();
           },
         ),
+
         ListTile(
           tileColor: col.errorContainer,
           shape: RoundedRectangleBorder(borderRadius: .circular(14)),
