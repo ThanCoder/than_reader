@@ -67,7 +67,6 @@ jobs:
     name: Create GitHub Release
 
     needs:
-    - build-android
     - build-linux
 
     runs-on: ubuntu-latest
