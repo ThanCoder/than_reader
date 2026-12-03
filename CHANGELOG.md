@@ -1,5 +1,6 @@
 # 3.1.0
 
+- Added `Novel Server`
 - Added `Linux Desktop Creator.`
 - Modified `Novel App`
 

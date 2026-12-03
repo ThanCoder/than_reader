@@ -103,6 +103,9 @@ class _PdfReaderState extends State<PdfReader> {
       ),
     );
     super.initState();
+    if (Platform.isAndroid) {
+      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(true);
+    }
 
     readerAttachSub = controller.attached.listen((_) {
       changedConfig();
@@ -140,6 +143,9 @@ class _PdfReaderState extends State<PdfReader> {
     pdfStreamSub?.cancel();
     configStreamSub?.cancel();
     controller.dispose();
+    if (Platform.isAndroid) {
+      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(false);
+    }
     super.dispose();
   }
 
@@ -149,9 +155,6 @@ class _PdfReaderState extends State<PdfReader> {
         config.orientation.toMode,
       );
       ThanPkgAndroid.getInstance.osHandler.keepScreenOn(config.isKeepScreen);
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(
-        config.isFullscreen,
-      );
     }
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(config.isFullscreen);
@@ -182,9 +185,6 @@ class _PdfReaderState extends State<PdfReader> {
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(false);
     }
-    if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(false);
-    }
     config = config.copyWith(isFullscreen: false);
     setState(() {});
   }
@@ -193,11 +193,6 @@ class _PdfReaderState extends State<PdfReader> {
     config = config.copyWith(isFullscreen: !config.isFullscreen);
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(config.isFullscreen);
-    }
-    if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(
-        config.isFullscreen,
-      );
     }
 
     setState(() {});
@@ -233,7 +228,6 @@ class _PdfReaderState extends State<PdfReader> {
         .SCREEN_ORIENTATION_PORTRAIT,
       );
       ThanPkgAndroid.getInstance.osHandler.keepScreenOn(false);
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(false);
     }
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(false);

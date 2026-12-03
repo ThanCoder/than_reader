@@ -51,7 +51,8 @@ jobs:
         sdkmanager \
           "platform-tools" \
           "platforms;android-36" \
-          "build-tools;36.0.0"
+          "build-tools;36.0.0"\
+          "cmake;3.28.3"
 
     - name: Install CMake
       run: |
