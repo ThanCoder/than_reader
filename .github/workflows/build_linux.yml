@@ -1,4 +1,4 @@
-name: Flutter Build and Release -> Android,Linux
+name: Flutter Build Linux
 
 on:
   workflow_dispatch:
