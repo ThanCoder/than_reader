@@ -41,7 +41,7 @@ class _AppVersionViewState extends State<AppVersionView> {
           );
         }
         if (Platform.isAndroid) {
-          ThanPkgAndroid.getInstance.launchHandler.launchUrl(
+          ThanPkgAndroid.instance.launchHandler.launchUrl(
             'https://github.com/ThanCoder/than_reader/releases',
           );
         }

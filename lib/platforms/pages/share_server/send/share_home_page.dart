@@ -19,7 +19,7 @@ class _ShareHomePageState extends State<ShareHomePage> {
     init();
     super.initState();
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.osHandler.keepScreenOn(true);
+      ThanPkgAndroid.instance.osHandler.keepScreenOn(true);
     }
   }
 
@@ -27,7 +27,7 @@ class _ShareHomePageState extends State<ShareHomePage> {
   void dispose() {
     shareCon.server.stop();
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.osHandler.keepScreenOn(false);
+      ThanPkgAndroid.instance.osHandler.keepScreenOn(false);
     }
     super.dispose();
   }

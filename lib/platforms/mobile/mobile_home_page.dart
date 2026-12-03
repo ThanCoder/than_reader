@@ -49,7 +49,7 @@ class _MobileHomePageState extends State<MobileHomePage> {
   Future<void> init({bool useCache = true}) async {
     try {
       if (Platform.isAndroid) {
-        final pkg = ThanPkgAndroid.getInstance.storagePermissionHandler;
+        final pkg = ThanPkgAndroid.instance.storagePermissionHandler;
 
         if (!await pkg.isStoragePermissionGranted()) {
           await pkg.requestStoragePermission();

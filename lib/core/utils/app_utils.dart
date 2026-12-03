@@ -53,7 +53,7 @@ class AppUtil {
     } else
     // android
     if (Platform.isAndroid) {
-      final pkg = ThanPkgAndroid.getInstance.pathHandler;
+      final pkg = ThanPkgAndroid.instance.pathHandler;
       final ca = await pkg.getCachePath();
       if (ca != null) {
         _cacheDir = Directory(ca);
@@ -63,7 +63,7 @@ class AppUtil {
         _configDir = Directory(cf);
       }
       // info
-      // final info = await ThanPkgAndroid.getInstance.infoHandler.getAppInfo();
+      // final info = await ThanPkgAndroid.instance.infoHandler.getAppInfo();
       // packageName = info!.packageName;
       // versionName = info.versionName;
 
@@ -112,7 +112,7 @@ class AppUtil {
 
   String getPlatfromExternalDownloadPath([String? name]) {
     if (Platform.isAndroid) {
-      final pkg = ThanPkgAndroid.getInstance.pathHandler;
+      final pkg = ThanPkgAndroid.instance.pathHandler;
       final p = pkg.getDeviceStoragePath().join('Download').join(appName);
       final dir = Directory(p);
       if (!dir.existsSync()) {

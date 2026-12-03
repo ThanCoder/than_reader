@@ -14,7 +14,7 @@ class PlatformUtil {
       return;
     }
     if (Platform.isAndroid) {
-      await ThanPkgAndroid.getInstance.launchHandler.launchUrl(url);
+      await ThanPkgAndroid.instance.launchHandler.launchUrl(url);
       return;
     }
   }
@@ -26,9 +26,7 @@ class PlatformUtil {
       return p!.join(name);
     }
     if (Platform.isAndroid) {
-      return ThanPkgAndroid.getInstance.pathHandler.getDownloadPath().join(
-        name,
-      );
+      return ThanPkgAndroid.instance.pathHandler.getDownloadPath().join(name);
     }
 
     throw UnsupportedError('Only Supported -> `android`,`linux`');
@@ -66,7 +64,7 @@ class PlatformUtil {
     }
     if (Platform.isAndroid) {
       scanFolders.add(
-        ThanPkgAndroid.getInstance.pathHandler.getDeviceStoragePath(),
+        ThanPkgAndroid.instance.pathHandler.getDeviceStoragePath(),
       );
     }
     return scanFolders;

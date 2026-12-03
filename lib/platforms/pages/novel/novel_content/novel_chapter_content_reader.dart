@@ -46,7 +46,7 @@ class _NovelChapterContentReaderState extends State<NovelChapterContentReader> {
     _currentChNumber = widget.props.chapterNumber;
     super.initState();
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(true);
+      ThanPkgAndroid.instance.flutterUtils.toggleFullscreen(true);
     }
     // scrollCon.addListener(onScroll);
     _getCurrentContentText();
@@ -55,7 +55,7 @@ class _NovelChapterContentReaderState extends State<NovelChapterContentReader> {
   @override
   void dispose() {
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(false);
+      ThanPkgAndroid.instance.flutterUtils.toggleFullscreen(false);
     }
     scrollCon.dispose();
     super.dispose();

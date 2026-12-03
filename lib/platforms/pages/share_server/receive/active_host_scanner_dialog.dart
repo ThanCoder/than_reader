@@ -50,6 +50,7 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
       setState(() {
         isLoading = false;
       });
+      return;
     }
     activeHost = await client.scanSubnet(
       wifiList.first,
@@ -79,56 +80,7 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
       },
       child: AlertDialog.adaptive(
         scrollable: true,
-        content: isLoading
-            ? Center(
-                child: Column(
-                  spacing: 10,
-                  mainAxisAlignment: .center,
-                  children: [
-                    CircularProgressIndicator.adaptive(),
-                    Text('Active Wifi Host Scanning......'),
-                  ],
-                ),
-              )
-            : SingleChildScrollView(
-                child: activeHost.isEmpty
-                    ? Column(
-                        spacing: 10,
-                        crossAxisAlignment: .center,
-                        mainAxisAlignment: .center,
-                        children: [
-                          Text('Not Found!'),
-                          FilledButton.icon(
-                            label: Text('Rescan'),
-                            onPressed: init,
-                            icon: Icon(Icons.repeat),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        spacing: 10,
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text('Active Wifi Host'),
-                          SizedBox(height: 5),
-                          ...activeHost.map((e) {
-                            return ListTile(
-                              tileColor: col.primaryContainer,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: .circular(15),
-                              ),
-                              title: Text(
-                                e,
-                                style: TextStyle(color: col.onPrimaryContainer),
-                              ),
-                              onTap: () {
-                                context.pop<String>(e);
-                              },
-                            );
-                          }),
-                        ],
-                      ),
-              ),
+        content: _body,
         actions: [
           FilledButton(
             style: FilledButton.styleFrom(
@@ -141,5 +93,54 @@ class _ActiveHostScannerDialogState extends State<ActiveHostScannerDialog> {
         ],
       ),
     );
+  }
+
+  Widget get _body {
+    if (isLoading) {
+      return Center(
+        child: Column(
+          spacing: 10,
+          mainAxisAlignment: .center,
+          children: [
+            CircularProgressIndicator.adaptive(),
+            Text('Active Wifi Host Scanning......'),
+          ],
+        ),
+      );
+    }
+    if (activeHost.isEmpty) {
+      return Column(
+        spacing: 10,
+        crossAxisAlignment: .center,
+        mainAxisAlignment: .center,
+        children: [
+          Text('Wifi List Not Found!'),
+          FilledButton.icon(
+            label: Text('Rescan'),
+            onPressed: init,
+            icon: Icon(Icons.repeat),
+          ),
+        ],
+      );
+    } else {
+      return Column(
+        spacing: 10,
+        crossAxisAlignment: .start,
+        children: [
+          Text('Active Wifi Host'),
+          SizedBox(height: 5),
+          ...activeHost.map((e) {
+            return ListTile(
+              tileColor: col.primaryContainer,
+              shape: RoundedRectangleBorder(borderRadius: .circular(15)),
+              title: Text(e, style: TextStyle(color: col.onPrimaryContainer)),
+              onTap: () {
+                context.pop<String>(e);
+              },
+            );
+          }),
+        ],
+      );
+    }
   }
 }

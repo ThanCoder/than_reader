@@ -104,7 +104,7 @@ class _PdfReaderState extends State<PdfReader> {
     );
     super.initState();
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(true);
+      ThanPkgAndroid.instance.flutterUtils.toggleFullscreen(true);
     }
 
     readerAttachSub = controller.attached.listen((_) {
@@ -144,17 +144,17 @@ class _PdfReaderState extends State<PdfReader> {
     configStreamSub?.cancel();
     controller.dispose();
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.flutterUtils.toggleFullscreen(false);
+      ThanPkgAndroid.instance.flutterUtils.toggleFullscreen(false);
     }
     super.dispose();
   }
 
   void changedConfig() {
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.orientationHandler.setOrientation(
+      ThanPkgAndroid.instance.orientationHandler.setOrientation(
         config.orientation.toMode,
       );
-      ThanPkgAndroid.getInstance.osHandler.keepScreenOn(config.isKeepScreen);
+      ThanPkgAndroid.instance.osHandler.keepScreenOn(config.isKeepScreen);
     }
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(config.isFullscreen);
@@ -224,10 +224,10 @@ class _PdfReaderState extends State<PdfReader> {
     await PdfReader.cf.writeAll();
 
     if (Platform.isAndroid) {
-      ThanPkgAndroid.getInstance.orientationHandler.setOrientation(
+      ThanPkgAndroid.instance.orientationHandler.setOrientation(
         .SCREEN_ORIENTATION_PORTRAIT,
       );
-      ThanPkgAndroid.getInstance.osHandler.keepScreenOn(false);
+      ThanPkgAndroid.instance.osHandler.keepScreenOn(false);
     }
     if (Platform.isLinux) {
       ThanPkgLinux.getInstance.window.setFullscreen(false);

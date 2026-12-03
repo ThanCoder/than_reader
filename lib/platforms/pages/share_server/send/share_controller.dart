@@ -43,7 +43,7 @@ class ShareController {
         return;
       }
       final f = File(path);
-      await ctx.response.download(f);
+      await ctx.response.sendFile(f);
     });
     // book files
     _router.get('/api', (ctx) async {
@@ -90,7 +90,7 @@ class ShareController {
         );
       }
 
-      await ctx.response.download(coverFile);
+      await ctx.response.sendFile(coverFile);
     });
 
     _router.get('/api/book/:id', (ctx) async {
@@ -109,7 +109,7 @@ class ShareController {
       }
       final bookFile = File(book.path);
 
-      await ctx.response.download(bookFile);
+      await ctx.response.sendFile(bookFile);
     });
     _router.get('/api/book-config/:id', (ctx) async {
       final id = ctx.params['id'];
