@@ -1,6 +1,6 @@
 part of 'chapter_content_replacer.dart';
 
-class ChapterContentReplacerText extends IChapterContentReplacer {
+class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
   @override
   final String id;
   @override
@@ -36,8 +36,10 @@ class ChapterContentReplacerText extends IChapterContentReplacer {
     };
   }
 
-  factory ChapterContentReplacerText.fromJson(Map<String, dynamic> json) {
-    return ChapterContentReplacerText(
+  factory ChapterContentReplacerTextMatcher.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return ChapterContentReplacerTextMatcher(
       id: json['id'],
       enable: json['enable'],
       matchText: json['matchText'],
@@ -45,13 +47,13 @@ class ChapterContentReplacerText extends IChapterContentReplacer {
     );
   }
 
-  ChapterContentReplacerText copyWith({
+  ChapterContentReplacerTextMatcher copyWith({
     String? id,
     bool? enable,
     String? matchText,
     String? toText,
   }) {
-    return ChapterContentReplacerText(
+    return ChapterContentReplacerTextMatcher(
       id: id ?? this.id,
       enable: enable ?? this.enable,
       matchText: matchText ?? this.matchText,
@@ -61,6 +63,6 @@ class ChapterContentReplacerText extends IChapterContentReplacer {
 
   @override
   String toString() {
-    return '''ChapterContentReplacerText(id: $id, enable: $enable, matchText: $matchText, toText: $toText)''';
+    return '''ChapterContentReplacerTextMatcher(id: $id, enable: $enable, matchText: $matchText, toText: $toText)''';
   }
 }

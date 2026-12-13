@@ -4,9 +4,19 @@ import 'package:than_reader/core/utils/app_utils.dart';
 import 'package:than_reader/platforms/pages/novel/models/chapter_bookmark.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
 
-class NovelConfigControllerStateChanged extends IControllerEvent {}
+import 'models/novel_form_config.dart';
 
-class ChapterBookmarkChanged extends IControllerEvent {}
+class NovelConfigControllerStateChanged extends IControllerEvent {
+  const new();
+}
+
+class ChapterBookmarkChanged extends IControllerEvent {
+  const new();
+}
+
+class NovelFormConfigChanged extends IControllerEvent {
+  const new();
+}
 
 class NovelConfigController extends IController {
   static final NovelConfigController instance = NovelConfigController._();
@@ -31,18 +41,35 @@ class NovelConfigController extends IController {
     final list = books.map((e) => ChapterBookmark.fromJson(e)).toList();
     _bookmark.addAll(list);
 
+    // form config
+    final formCf = cf.getMap('novel-form-config');
+    _novelFormConfig = .fromJson(formCf);
+
     addEvent(NovelConfigControllerStateChanged());
     addEvent(ChapterBookmarkChanged());
   }
 
   Future<void> saveRecentStorage() async {
-    final val = _recentStorage.map((k, v) => .new(k.name, v));
-    cf.put('recent', val);
+    //recent
+    final recent = _recentStorage.map((k, v) => .new(k.name, v));
+    cf.put('recent', recent);
+
     // save bookmark
     final books = _bookmark.map((e) => e.toJson()).toList();
     cf.put('bookmark-list', books);
+    // form config
+    cf.put('novel-form-config', novelFormConfig.toJson());
 
     await cf.writeAll();
+  }
+
+  //***************Chapter Form Config Storage***************************** */
+  NovelFormConfig _novelFormConfig = .empty();
+  NovelFormConfig get novelFormConfig => _novelFormConfig;
+
+  void setNovelFormConfig(NovelFormConfig config) {
+    _novelFormConfig = config;
+    addEvent(const NovelFormConfigChanged());
   }
 
   //***************Bookmark Storage***************************** */

@@ -1,21 +1,23 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:than_reader/core/controller/i_controller.dart';
 import 'package:than_reader/platforms/pages/novel/models/chapter_content_replacer.dart';
+import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/ui/components/scrollable_columm.dart';
 import 'package:than_reader/ui/index.dart';
 
 class ChapterContentReplacerSheet extends StatefulWidget {
   const new({super.key, required this.list});
-  final List<IChapterContentReplacer> list;
+  final List<IChapterContentReplacerMatcher> list;
 
   @override
   State<ChapterContentReplacerSheet> createState() =>
       _ChapterContentReplacerSheetState();
 
-  static Future<List<IChapterContentReplacer>?> show(
+  static Future<List<IChapterContentReplacerMatcher>?> show(
     BuildContext context,
-    List<IChapterContentReplacer> list,
+    List<IChapterContentReplacerMatcher> list,
   ) {
-    return showModalBottomSheet<List<IChapterContentReplacer>>(
+    return showModalBottomSheet<List<IChapterContentReplacerMatcher>>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -30,7 +32,9 @@ class _ChapterContentReplacerSheetState
   final _matchLineStartCon = TextEditingController();
   final _matchLinesCon = TextEditingController();
   final _toTextCon = TextEditingController();
-  late List<IChapterContentReplacer> _list;
+  late List<IChapterContentReplacerMatcher> _list;
+
+  final _novelCfController = NovelConfigController.instance;
 
   @override
   void initState() {
@@ -38,11 +42,11 @@ class _ChapterContentReplacerSheetState
     super.initState();
   }
 
-  IChapterContentReplacer? _item;
+  IChapterContentReplacerMatcher? _item;
   bool isNumber = false;
 
   void _newLineItem() {
-    final item = ChapterContentReplacerLine(
+    final item = ChapterContentReplacerLineMatcher(
       id: 'ch-content-line-${DateTime.now().millisecondsSinceEpoch}',
       line: 0,
       toText: '',
@@ -59,7 +63,7 @@ class _ChapterContentReplacerSheetState
   }
 
   void _newTextItem() {
-    final item = ChapterContentReplacerText(
+    final item = ChapterContentReplacerTextMatcher(
       id: 'ch-content-text-${DateTime.now().millisecondsSinceEpoch}',
       matchText: '',
       toText: '',
@@ -78,14 +82,14 @@ class _ChapterContentReplacerSheetState
     if (item == null) return;
     final index = _list.indexWhere((e) => e.id == item.id);
     if (index == -1) return;
-    if (item is ChapterContentReplacerLine) {
+    if (item is ChapterContentReplacerLineMatcher) {
       _list[index] = item.copyWith(
         start: int.parse(_matchLineStartCon.text),
         line: int.parse(_matchLinesCon.text),
         toText: _toTextCon.text,
       );
     }
-    if (item is ChapterContentReplacerText) {
+    if (item is ChapterContentReplacerTextMatcher) {
       _list[index] = item.copyWith(
         matchText: _matchTextCon.text,
         toText: _toTextCon.text,
@@ -95,22 +99,22 @@ class _ChapterContentReplacerSheetState
     setState(() {});
   }
 
-  void onEdit(IChapterContentReplacer item) {
+  void onEdit(IChapterContentReplacerMatcher item) {
     _item = item;
-    if (item is ChapterContentReplacerLine) {
+    if (item is ChapterContentReplacerLineMatcher) {
       isNumber = true;
       _matchLineStartCon.text = item.start.toString();
       _matchLinesCon.text = item.line.toString();
       _toTextCon.text = item.toText;
     }
-    if (item is ChapterContentReplacerText) {
+    if (item is ChapterContentReplacerTextMatcher) {
       _matchTextCon.text = item.matchText;
       _toTextCon.text = item.toText;
     }
     setState(() {});
   }
 
-  void onDelete(IChapterContentReplacer item) {
+  void onDelete(IChapterContentReplacerMatcher item) {
     final index = _list.indexWhere((e) => e.id == item.id);
     if (index == -1) return;
     _item = null;
@@ -118,16 +122,19 @@ class _ChapterContentReplacerSheetState
     setState(() {});
   }
 
-  void _onEnableChanged(bool enable, IChapterContentReplacer item) {
-    final index = _list.indexWhere((it) => it.id == item.id);
-    if (index == -1) return;
-    if (item is ChapterContentReplacerLine) {
-      _list[index] = item.copyWith(enable: enable);
+  void _onEnableChanged(bool enable, IChapterContentReplacerMatcher item) {
+    final replaceMatcherId = _novelCfController.novelFormConfig.replaceMatcherId
+        .toSet();
+    if (enable) {
+      replaceMatcherId.add(item.id);
+    } else {
+      replaceMatcherId.remove(item.id);
     }
-    if (item is ChapterContentReplacerText) {
-      _list[index] = item.copyWith(enable: enable);
-    }
-    setState(() {});
+    _novelCfController.setNovelFormConfig(
+      _novelCfController.novelFormConfig.copyWith(
+        replaceMatcherId: replaceMatcherId,
+      ),
+    );
   }
 
   void _save() {
@@ -166,6 +173,8 @@ class _ChapterContentReplacerSheetState
       children: [
         FilledButton(onPressed: _newTextItem, child: Text('New Text Item')),
         FilledButton(onPressed: _newLineItem, child: Text('New Lines Item')),
+        Spacer(),
+        FilledButton(onPressed: _save, child: Text('Save')),
       ],
     );
   }
@@ -223,10 +232,15 @@ class _ChapterContentReplacerSheetState
   }
 
   Widget get _listWidget {
-    return Column(children: widget.list.map((e) => _listItem(e)).toList());
+    return StreamBuilder(
+      stream: _novelCfController.events.whereType<NovelFormConfigChanged>(),
+      builder: (context, asyncSnapshot) {
+        return Column(children: widget.list.map((e) => _listItem(e)).toList());
+      },
+    );
   }
 
-  GestureDetector _listItem(IChapterContentReplacer e) {
+  GestureDetector _listItem(IChapterContentReplacerMatcher e) {
     return GestureDetector(
       onTap: () => onEdit(e),
       child: Container(
@@ -247,7 +261,8 @@ class _ChapterContentReplacerSheetState
                 crossAxisAlignment: .center,
                 children: [
                   Checkbox.adaptive(
-                    value: e.enable,
+                    value: _novelCfController.novelFormConfig.replaceMatcherId
+                        .contains(e.id),
                     onChanged: (value) => _onEnableChanged(value!, e),
                   ),
                   Expanded(child: _itemMatcher(e)),
@@ -255,11 +270,13 @@ class _ChapterContentReplacerSheetState
               ),
             ),
             IconButton(
+              color: context.colorScheme.secondary,
               onPressed: () => onEdit(e),
               icon: Icon(Icons.edit_document),
             ),
             SizedBox(width: 10),
             IconButton(
+              color: context.colorScheme.error,
               onPressed: () => onDelete(e),
               icon: Icon(Icons.delete_forever_outlined),
             ),
@@ -270,9 +287,9 @@ class _ChapterContentReplacerSheetState
     );
   }
 
-  Widget _itemMatcher(IChapterContentReplacer e) {
+  Widget _itemMatcher(IChapterContentReplacerMatcher e) {
     return switch (e) {
-      ChapterContentReplacerLine line => Column(
+      ChapterContentReplacerLineMatcher line => Column(
         crossAxisAlignment: .start,
         mainAxisAlignment: .center,
         spacing: 5,
@@ -295,7 +312,7 @@ class _ChapterContentReplacerSheetState
             ),
         ],
       ),
-      ChapterContentReplacerText text => Column(
+      ChapterContentReplacerTextMatcher text => Column(
         crossAxisAlignment: .start,
         mainAxisAlignment: .center,
         spacing: 5,

@@ -28,7 +28,7 @@ class _PlatformAppSwitcherState extends State<PlatformAppSwitcher> {
           .put(appWindowHeightKey, constraints?.maxHeight)
           .writeAll();
 
-      debugPrint('Saved Window Size: ${constraints?.maxWidth}');
+      // debugPrint('Saved Window Size: ${constraints?.maxWidth}');
     });
   }
 

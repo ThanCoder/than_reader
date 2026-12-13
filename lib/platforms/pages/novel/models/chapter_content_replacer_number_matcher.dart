@@ -1,6 +1,6 @@
 part of 'chapter_content_replacer.dart';
 
-class ChapterContentReplacerLine extends IChapterContentReplacer {
+class ChapterContentReplacerLineMatcher extends IChapterContentReplacerMatcher {
   @override
   final String id;
   @override
@@ -9,7 +9,7 @@ class ChapterContentReplacerLine extends IChapterContentReplacer {
   final int line;
   final String toText;
 
-  const ChapterContentReplacerLine({
+  const ChapterContentReplacerLineMatcher({
     required this.id,
     required this.start,
     required this.line,
@@ -49,8 +49,10 @@ class ChapterContentReplacerLine extends IChapterContentReplacer {
     };
   }
 
-  factory ChapterContentReplacerLine.fromJson(Map<String, dynamic> json) {
-    return ChapterContentReplacerLine(
+  factory ChapterContentReplacerLineMatcher.fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return ChapterContentReplacerLineMatcher(
       id: json['id'],
       enable: json['enable'] ?? false,
       start: json['start'],
@@ -61,17 +63,17 @@ class ChapterContentReplacerLine extends IChapterContentReplacer {
 
   @override
   String toString() {
-    return '''ChapterContentReplacerLine(id: $id, enable: $enable, start: $start, line: $line, toText: $toText)''';
+    return '''ChapterContentReplacerLineMatcher(id: $id, enable: $enable, start: $start, line: $line, toText: $toText)''';
   }
 
-  ChapterContentReplacerLine copyWith({
+  ChapterContentReplacerLineMatcher copyWith({
     String? id,
     bool? enable,
     int? start,
     int? line,
     String? toText,
   }) {
-    return ChapterContentReplacerLine(
+    return ChapterContentReplacerLineMatcher(
       id: id ?? this.id,
       enable: enable ?? this.enable,
       start: start ?? this.start,

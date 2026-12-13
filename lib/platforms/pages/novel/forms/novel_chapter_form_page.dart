@@ -6,6 +6,7 @@ import 'package:than_reader/platforms/pages/novel/forms/chapter_content_replacer
 import 'package:than_reader/platforms/pages/novel/forms/chapter_form_setting_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/models/chapter_content_replacer.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
+import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/ui/index.dart';
 
 class NovelChapterFormPage extends StatefulWidget {
@@ -31,6 +32,8 @@ class NovelChapterFormPage extends StatefulWidget {
 }
 
 class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
+  final _novelCfController = NovelConfigController.instance;
+
   final _formKey = GlobalKey<FormState>();
 
   final _titleController = TextEditingController();
@@ -41,7 +44,7 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
   final _chapterControllerFocus = FocusNode();
 
   late ChapterLaguage _language;
-  List<IChapterContentReplacer> replacerList = [];
+  List<IChapterContentReplacerMatcher> replacerList = [];
   bool get replacerEnable {
     if (replacerList.isEmpty) {
       return false;
@@ -79,10 +82,10 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     replacerList.clear();
 
     for (var map in cf.getMapList(novelChapterContentReplaceTextListKey)) {
-      replacerList.add(ChapterContentReplacerText.fromJson(map));
+      replacerList.add(ChapterContentReplacerTextMatcher.fromJson(map));
     }
     for (var map in cf.getMapList(novelChapterContentReplaceLineListKey)) {
-      replacerList.add(ChapterContentReplacerLine.fromJson(map));
+      replacerList.add(ChapterContentReplacerLineMatcher.fromJson(map));
     }
   }
 
@@ -191,9 +194,15 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     if (content.isEmpty) return;
 
     replacerList.sortUpLineMatcher();
+    replacerList.sortDownNegativeLineMatcher();
 
     for (final replacer in replacerList) {
-      if (!replacer.enable) continue;
+      // if (!replacer.enable) continue;
+      if (!_novelCfController.novelFormConfig.replaceMatcherId.contains(
+        replacer.id,
+      )) {
+        continue;
+      }
       content = replacer.apply(content);
     }
 
@@ -206,7 +215,11 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     if (content.isEmpty) return;
 
     for (final replacer in replacerList) {
-      if (!replacer.enable) continue;
+      if (!_novelCfController.novelFormConfig.replaceMatcherId.contains(
+        replacer.id,
+      )) {
+        continue;
+      }
       if (!replacer.isTexMatcher) continue;
 
       content = replacer.apply(content);
@@ -284,18 +297,20 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
         style: TextStyle(fontSize: 13, fontWeight: .w700),
       ),
       actions: [
+        IconButton(
+          style: IconButton.styleFrom(
+            backgroundColor: context.colorScheme.surfaceContainer,
+          ),
+          icon: Icon(Icons.paste_outlined),
+          onPressed: _pastToContent,
+        ),
+        SizedBox(width: 5),
         if (replacerEnable)
           FilledButton(
             onPressed: _replaceContentAllMatcher,
-            child: Text('Replace All'),
+            child: Text('Replace AllM'),
           ),
         SizedBox(width: 5),
-        // FilledButton.icon(
-        //   onPressed: _save,
-        //   label: Text('Save'),
-        //   icon: const Icon(Icons.check_outlined),
-        // ),
-        // SizedBox(width: 5),
         IconButton(
           onPressed: _moreSetting,
           icon: Icon(Icons.settings_outlined),
@@ -498,27 +513,28 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
             Clipboard.setData(.new(text: _contentCon.text));
           },
         ),
+        IconButton(
+          style: IconButton.styleFrom(
+            backgroundColor: context.colorScheme.surfaceContainer,
+          ),
+          icon: Icon(Icons.clear_all_outlined),
+          onPressed: () {
+            _contentCon.text = '';
+            _titleController.text = '';
+          },
+        ),
 
         if (replacerEnable)
           FilledButton(
             onPressed: _replaceContentAllMatcher,
-            child: Text('Replace All Matcher'),
+            child: Text('Replace AllM'),
           ),
         if (replacerEnable)
           FilledButton(
             onPressed: _replaceContentTextMatcher,
-            child: Text('Replace Only Text Matcher'),
+            child: Text('Replace Only TextM'),
           ),
-        FilledButton(
-          onPressed: _getLastContent,
-          child: Text('Get Last Content'),
-        ),
-        FilledButton(
-          onPressed: () {
-            _contentCon.text = '';
-          },
-          child: Text('Clear Text'),
-        ),
+        FilledButton(onPressed: _getLastContent, child: Text('Last Content')),
       ],
     );
   }

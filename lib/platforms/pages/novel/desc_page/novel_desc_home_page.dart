@@ -5,6 +5,7 @@ import 'package:dual_store/dual_store.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/platforms/pages/novel/desc_page/novel_desc_menu_sheet.dart';
+import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/platforms/pages/novel/novel_util.dart';
 import 'package:than_reader/platforms/pages/novel/routes.dart';
 import 'package:than_reader/platforms/pages/novel/server/novel_server_home.dart';
@@ -39,6 +40,7 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
   @override
   void dispose() {
     db.dispose();
+    _novelCfController.saveRecentStorage();
     super.dispose();
   }
 
@@ -50,6 +52,7 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
   NovelDesc? desc;
   int imgDataId = -1;
   Uint8List? _imgData;
+  final _novelCfController = NovelConfigController.instance;
 
   Future<void> init() async {
     await db.open(widget.file.path);
@@ -80,6 +83,9 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
       if (!conf) return;
       _editDesc();
     }
+    if (desc != null) {
+      await _novelCfController.loadInit(desc!.id);
+    }
   }
 
   void _editDesc() async {
@@ -104,6 +110,9 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
     } else {
       // update
       await descBox.updateById(descId, value: desc!);
+    }
+    if (desc != null) {
+      await _novelCfController.loadInit(desc!.id);
     }
     setState(() {});
     // image
