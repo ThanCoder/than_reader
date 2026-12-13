@@ -101,7 +101,13 @@ class _SearchPageState extends State<SearchPage> {
         _searchWidget(),
         if (searching) SliverToBoxAdapter(child: LinearProgressIndicator()),
         if (result.isEmpty && searchController.text.isEmpty)
-          _bookConfigLableWidget(),
+          StreamBuilder(
+            stream: allC.events
+                .whereType<AllFileControllerConfigStateChanged>(),
+            builder: (context, asyncSnapshot) {
+              return _bookConfigLableWidget();
+            },
+          ),
 
         if (result.isEmpty && searchController.text.isEmpty)
           _emptyQueryWidget('Search for something'),

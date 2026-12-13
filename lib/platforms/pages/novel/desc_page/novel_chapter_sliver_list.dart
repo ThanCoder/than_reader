@@ -128,8 +128,6 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
     setState(() {});
   }
 
-
-
   void showItemMenu(NovelChapter item) async {
     await ChapterListItemMenuSheet.show(
       context,
@@ -213,6 +211,14 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
             fontWeight: .w700,
             fontSize: 18,
             color: col.onSurface,
+          ),
+        ),
+        Text(
+          '${_currentChapterList.length}',
+          style: TextStyle(
+            fontWeight: .bold,
+            fontSize: 20,
+            color: col.tertiary,
           ),
         ),
         Spacer(),

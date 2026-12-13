@@ -39,6 +39,7 @@ class _ChapterContentReplacerSheetState
   @override
   void initState() {
     _list = widget.list;
+    _list.sortUpLineMatcher();
     super.initState();
   }
 
@@ -54,6 +55,7 @@ class _ChapterContentReplacerSheetState
       enable: true,
     );
     _list.add(item);
+    _list.sortUpLineMatcher();
     _item = item;
     _matchLineStartCon.text = item.start.toString();
     _matchLinesCon.text = item.line.toString();
@@ -70,6 +72,7 @@ class _ChapterContentReplacerSheetState
       enable: true,
     );
     _list.add(item);
+    _list.sortUpLineMatcher();
     _item = item;
     _matchTextCon.text = item.matchText;
     _toTextCon.text = item.toText;
@@ -169,7 +172,7 @@ class _ChapterContentReplacerSheetState
 
   Widget _newActions() {
     return Row(
-      spacing: 10,
+      spacing: 5,
       children: [
         FilledButton(onPressed: _newTextItem, child: Text('New Text Item')),
         FilledButton(onPressed: _newLineItem, child: Text('New Lines Item')),

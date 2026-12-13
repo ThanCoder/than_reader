@@ -87,6 +87,7 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     for (var map in cf.getMapList(novelChapterContentReplaceLineListKey)) {
       replacerList.add(ChapterContentReplacerLineMatcher.fromJson(map));
     }
+    replacerList.sortUpLineMatcher();
   }
 
   void _saveReplacerCf() {
@@ -194,7 +195,6 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     if (content.isEmpty) return;
 
     replacerList.sortUpLineMatcher();
-    replacerList.sortDownNegativeLineMatcher();
 
     for (final replacer in replacerList) {
       // if (!replacer.enable) continue;

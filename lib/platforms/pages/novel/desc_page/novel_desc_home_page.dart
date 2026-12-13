@@ -295,21 +295,8 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
               collapseOnTextTap: true,
               maxLines: 5,
               linkColor: Colors.blue,
+              style: TextStyle(fontSize: 16),
             ),
-          // ExpansionTile(
-          //   shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-          //   title: const Text(
-          //     'Description',
-          //     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          //   ),
-          //   subtitle: Text('Novel Review'),
-          //   children: [
-          //     SelectableText(
-          //       data.desc,
-          //       style: const TextStyle(fontSize: 15, height: 1.6),
-          //     ),
-          //   ],
-          // ),
 
           if (data.tags.isNotEmpty) ...[
             const SizedBox(height: 24),
