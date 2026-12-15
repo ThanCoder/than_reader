@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:than_reader/const_keys.dart';
 import 'package:than_reader/core/utils/app_utils.dart';
-import 'package:than_reader/platforms/pages/novel/forms/chapter_content_replacer_sheet.dart';
-import 'package:than_reader/platforms/pages/novel/forms/chapter_form_setting_sheet.dart';
-import 'package:than_reader/platforms/pages/novel/models/chapter_content_replacer.dart';
+import 'package:than_reader/platforms/pages/novel/forms/chapter_forms/chapter_content_replacer_sheet.dart';
+import 'package:than_reader/platforms/pages/novel/forms/chapter_forms/chapter_form_setting_sheet.dart';
+import 'package:than_reader/platforms/pages/novel/forms/chapter_forms/replace_matcher/chapter_content_replacer.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
 import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/ui/index.dart';
@@ -49,10 +49,7 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     if (replacerList.isEmpty) {
       return false;
     }
-    for (var e in replacerList) {
-      if (e.enable) return true;
-    }
-    return false;
+    return true;
   }
 
   @override
@@ -197,7 +194,6 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
     replacerList.sortUpLineMatcher();
 
     for (final replacer in replacerList) {
-      // if (!replacer.enable) continue;
       if (!_novelCfController.novelFormConfig.replaceMatcherId.contains(
         replacer.id,
       )) {
@@ -213,7 +209,6 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
   void _replaceContentTextMatcher() {
     String content = _contentCon.text;
     if (content.isEmpty) return;
-
     for (final replacer in replacerList) {
       if (!_novelCfController.novelFormConfig.replaceMatcherId.contains(
         replacer.id,
@@ -532,7 +527,7 @@ class _NovelChapterFormPageState extends State<NovelChapterFormPage> {
         if (replacerEnable)
           FilledButton(
             onPressed: _replaceContentTextMatcher,
-            child: Text('Replace Only TextM'),
+            child: Text('Replace TextM'),
           ),
         FilledButton(onPressed: _getLastContent, child: Text('Last Content')),
       ],

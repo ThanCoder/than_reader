@@ -3,22 +3,13 @@ part of 'chapter_content_replacer.dart';
 class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
   @override
   final String id;
-  @override
-  final bool enable;
   final String matchText;
   final String toText;
 
-  const new({
-    required this.id,
-    required this.matchText,
-    required this.toText,
-    required this.enable,
-  });
+  const new({required this.id, required this.matchText, required this.toText});
 
   @override
   String apply(String text) {
-    if (!enable) return text;
-
     try {
       return text.replaceAll(RegExp(matchText, multiLine: true), toText).trim();
     } on FormatException {
@@ -28,12 +19,7 @@ class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'enable': enable,
-      'matchText': matchText,
-      'toText': toText,
-    };
+    return {'id': id, 'matchText': matchText, 'toText': toText};
   }
 
   factory ChapterContentReplacerTextMatcher.fromJson(
@@ -41,7 +27,6 @@ class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
   ) {
     return ChapterContentReplacerTextMatcher(
       id: json['id'],
-      enable: json['enable'],
       matchText: json['matchText'],
       toText: json['toText'],
     );
@@ -49,13 +34,11 @@ class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
 
   ChapterContentReplacerTextMatcher copyWith({
     String? id,
-    bool? enable,
     String? matchText,
     String? toText,
   }) {
     return ChapterContentReplacerTextMatcher(
       id: id ?? this.id,
-      enable: enable ?? this.enable,
       matchText: matchText ?? this.matchText,
       toText: toText ?? this.toText,
     );
@@ -63,6 +46,6 @@ class ChapterContentReplacerTextMatcher extends IChapterContentReplacerMatcher {
 
   @override
   String toString() {
-    return '''ChapterContentReplacerTextMatcher(id: $id, enable: $enable, matchText: $matchText, toText: $toText)''';
+    return '''ChapterContentReplacerTextMatcher(id: $id, matchText: $matchText, toText: $toText)''';
   }
 }

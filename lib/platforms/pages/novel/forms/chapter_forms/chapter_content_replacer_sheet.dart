@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/core/controller/i_controller.dart';
-import 'package:than_reader/platforms/pages/novel/models/chapter_content_replacer.dart';
+import 'package:than_reader/platforms/pages/novel/forms/chapter_forms/replace_matcher/chapter_content_replacer.dart';
 import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/ui/components/scrollable_columm.dart';
 import 'package:than_reader/ui/index.dart';
@@ -52,7 +52,6 @@ class _ChapterContentReplacerSheetState
       line: 0,
       toText: '',
       start: 0,
-      enable: true,
     );
     _list.add(item);
     _list.sortUpLineMatcher();
@@ -69,7 +68,6 @@ class _ChapterContentReplacerSheetState
       id: 'ch-content-text-${DateTime.now().millisecondsSinceEpoch}',
       matchText: '',
       toText: '',
-      enable: true,
     );
     _list.add(item);
     _list.sortUpLineMatcher();
