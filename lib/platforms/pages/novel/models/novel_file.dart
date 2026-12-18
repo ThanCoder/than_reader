@@ -1,11 +1,13 @@
 class NovelFile {
+  final String id;
   final String name;
   final String path;
   final String ext;
   final int size;
   final DateTime date;
 
-  const NovelFile({
+  const new({
+    required this.id,
     required this.name,
     required this.path,
     required this.ext,
@@ -14,6 +16,7 @@ class NovelFile {
   });
 
   NovelFile copyWith({
+    String? id,
     String? name,
     String? path,
     String? ext,
@@ -21,6 +24,7 @@ class NovelFile {
     DateTime? date,
   }) {
     return NovelFile(
+      id: id ?? this.id,
       name: name ?? this.name,
       path: path ?? this.path,
       ext: ext ?? this.ext,
@@ -31,6 +35,7 @@ class NovelFile {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'name': name,
       'path': path,
       'ext': ext,
@@ -41,6 +46,7 @@ class NovelFile {
 
   factory NovelFile.fromJson(Map<String, dynamic> json) {
     return NovelFile(
+      id: json['id'],
       name: json['name'],
       path: json['path'],
       ext: json['ext'],

@@ -4,33 +4,33 @@ import 'package:than_reader/ui/components/scrollable_columm.dart';
 import 'package:than_reader/ui/components/t_list_tile.dart';
 import 'package:than_reader/ui/components/t_text.dart';
 
-class ShareHomeMenuProps {
+class ReceiveHomeMenuProps {
   final VoidCallback onCopyAddress;
 
   const new({required this.onCopyAddress});
 }
 
-class ShareHomeMenu extends StatefulWidget {
+class ReceiveHomeMenu extends StatefulWidget {
   const new({super.key, required this.props});
-  final ShareHomeMenuProps props;
+  final ReceiveHomeMenuProps props;
 
   @override
-  State<ShareHomeMenu> createState() => _ShareHomeMenuState();
+  State<ReceiveHomeMenu> createState() => _ReceiveHomeMenuState();
 
   static Future<void> show(
     BuildContext context, {
-    required ShareHomeMenuProps props,
+    required ReceiveHomeMenuProps props,
   }) {
     return showModalBottomSheet(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => ShareHomeMenu(props: props),
+      builder: (context) => ReceiveHomeMenu(props: props),
     );
   }
 }
 
-class _ShareHomeMenuState extends State<ShareHomeMenu> {
+class _ReceiveHomeMenuState extends State<ReceiveHomeMenu> {
   @override
   Widget build(BuildContext context) {
     return ScrollableColumn(

@@ -8,6 +8,7 @@ import 'package:than_reader/core/managers/cache_manager.dart';
 import 'package:than_reader/core/reader_config/reader_config_util.dart';
 import 'package:than_reader/core/utils/platform_util.dart';
 import 'package:than_reader/platforms/pages/novel/novel_controller.dart';
+import 'package:than_reader/platforms/pages/novel/novel_util.dart';
 
 class ShareController {
   static final ShareController instance = ShareController._();
@@ -29,11 +30,13 @@ class ShareController {
         '/api/books': 'book file list',
         '/api/adult/books': 'adult books',
         '/api/completed/books': 'completed books',
-        '/api/book-config/:id': 'book file config',
-        '/api/thumbnail/:id': 'cover data',
+        '/api/book-config/[id]': 'book file config',
+        '/api/thumbnail/[id]': 'cover data',
         '/api/book/:id': 'book data && download data',
         '/api/novels': 'novel list',
-        '/api/download/?path=[]': 'download file path',
+        '/api/novel-cover/[id]': 'novel cover',
+        '/api/novel-download/[id]': 'novel download',
+        '/api/download/?path=[path]': 'download file path',
       });
     });
     _router.get('/api/download', (ctx) async {
@@ -131,15 +134,44 @@ class ShareController {
       final jsonString = JsonEncoder.withIndent(' ').convert(json);
       await ctx.response.jsonString(jsonString);
     });
-    // _router.get('/api/novels', (ctx) async {
-    //   final con = NovelController.instance;
-    //   if (con.list.isEmpty) {
-    //     await con.fetchList();
-    //   }
-    //   final json = con.list.map((e) => e.toJson()).toList();
-    //   final jsonString = JsonEncoder.withIndent(' ').convert(json);
-    //   await ctx.response.jsonString(jsonString);
-    // });
+
+    _router.get('/api/novel-cover/:id', (ctx) async {
+      final id = ctx.params['id'];
+      if (id == null) {
+        await ctx.response.text('`/api/novel-cover/:id` Not Found!');
+        return;
+      }
+      final con = NovelController.instance;
+      final index = con.list.indexWhere(((e) => e.id == id));
+      if (index == -1) {
+        ctx.response.text('ID: `$id` Not Found!');
+        return;
+      }
+      final novel = con.list[index];
+      final thumbFile = NovelUtil.instance.getCoverCacheFile(novel);
+      if (!thumbFile.existsSync()) {
+        await NovelUtil.instance.genThumbnail(novel);
+      }
+      await ctx.response.sendFile(thumbFile);
+    });
+
+    _router.get('/api/novel-download/:id', (ctx) async {
+      final id = ctx.params['id'];
+      if (id == null) {
+        await ctx.response.text('`/api/novel-download/:id` Not Found!');
+        return;
+      }
+      final con = NovelController.instance;
+      final index = con.list.indexWhere(((e) => e.id == id));
+      if (index == -1) {
+        ctx.response.text('ID: `$id` Not Found!');
+        return;
+      }
+      final novel = con.list[index];
+
+      final f = File(novel.path);
+      await ctx.response.sendFile(f);
+    });
 
     // reset
     server.setRouter(_router);

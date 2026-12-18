@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
 import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:dual_store/dual_store.dart';
 import 'package:than_reader/const_keys.dart';
@@ -34,9 +36,12 @@ class NovelFileScanner extends PathScanner {
       for (var entry in entries) {
         final res = DualStore.readHeaderSync(entry.path);
         if (res.isErr) continue;
-
+        final id = sha1
+            .convert(utf8.encode('${entry.onlyName}-${entry.size}'))
+            .toString();
         list.add(
           .new(
+            id: id,
             name: entry.onlyName,
             path: entry.path,
             ext: entry.extName,

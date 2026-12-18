@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:t_client/t_client.dart';
 import 'package:than_reader/core/models/reader_file.dart';
-import 'package:than_reader/platforms/pages/share_server/receive/share_grid_list.dart';
-import 'package:than_reader/platforms/pages/share_server/receive/share_home_menu.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/novel_database/receive_novel_list_section.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/reader_file/receive_reader_file_grid_list.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/receive_home_menu.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/share_receive_controller.dart';
 import 'package:than_reader/ui/components/t_text.dart';
-import 'package:than_reader/platforms/pages/share_server/receive/active_host_scanner_dialog.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/components/active_host_scanner_dialog.dart';
 import 'package:than_reader/ui/index.dart';
 
 String? _connectAddress;
@@ -32,11 +34,13 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
     client.close();
     controller.dispose();
     focusNode.dispose();
+    _con.dispose();
     super.dispose();
   }
 
   final client = TClient();
   bool isLoading = false;
+  final _con = ShareReceiveController();
 
   List<ReaderFile> files = [];
   List<ReaderFile> result = [];
@@ -49,6 +53,8 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
         builder: (context) => ActiveHostScannerDialog(),
       );
       if (_connectAddress == null) return;
+      _con.fetchNovels(_connectAddress!);
+
       if (!mounted) return;
       setState(() {
         isLoading = true;
@@ -110,7 +116,7 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
   }
 
   void _showMenu() async {
-    await ShareHomeMenu.show(
+    await ReceiveHomeMenu.show(
       context,
       props: .new(
         onCopyAddress: () async {
@@ -141,6 +147,15 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
             if (!isLoading && _connectAddress != null)
               SliverToBoxAdapter(child: _search()),
             // body
+            if (!isLoading && _connectAddress != null)
+              SliverPadding(
+                padding: .symmetric(vertical: 10, horizontal: 15),
+                sliver: ReceiveNovelListSection(
+                  connectAddress: _connectAddress!,
+                  controller: _con,
+                ),
+              ),
+
             if (!isLoading && _connectAddress != null)
               SliverPadding(
                 padding: .symmetric(vertical: 10, horizontal: 15),
@@ -227,6 +242,9 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
     if (isSearch) {
       list = result;
     }
-    return ShareGridList(list: list, connectAddress: _connectAddress);
+    return ReceiveReaderFileGridList(
+      list: list,
+      connectAddress: _connectAddress,
+    );
   }
 }

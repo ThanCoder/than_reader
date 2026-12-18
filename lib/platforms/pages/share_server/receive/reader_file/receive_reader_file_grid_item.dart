@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/core/models/reader_file.dart';
 import 'package:than_reader/platforms/components/reader_type_icon.dart';
 
-class ShareGridItem extends StatelessWidget {
-  const ShareGridItem({
+import '../components/share_image.dart';
+
+class ReceiveReaderFileGridItem extends StatelessWidget {
+  const ReceiveReaderFileGridItem({
     super.key,
     required this.file,
     required this.host,
@@ -28,18 +30,8 @@ class ShareGridItem extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: ClipRRect(
-                borderRadius: .circular(5),
-                child: Image.network(
-                  'http://$host/api/thumbnail/${file.configId}',
-                  fit: .cover,
-                  errorBuilder: (context, error, stackTrace) => Center(
-                    child: Text(
-                      'Error: $error',
-                      style: TextStyle(color: Colors.red, fontSize: 12),
-                    ),
-                  ),
-                ),
+              child: ShareImage(
+                url: 'http://$host/api/thumbnail/${file.configId}',
               ),
             ),
             Positioned(right: 0, top: 0, child: ReaderTypeIcon(file: file)),

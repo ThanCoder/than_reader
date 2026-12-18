@@ -184,6 +184,7 @@ class _NovelHomePageState extends State<NovelHomePage> {
                     itemBuilder: (context, index) => listItem(con.list[index]),
                   ),
                 ),
+              SliverToBoxAdapter(child: SizedBox(height: 80)),
             ],
           );
         },
