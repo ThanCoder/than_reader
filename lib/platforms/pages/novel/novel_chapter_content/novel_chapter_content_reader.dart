@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:than_pkg_android/than_pkg_android.dart';
 import 'package:than_reader/core/utils/app_utils.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
-import 'package:than_reader/platforms/pages/novel/novel_content/keys.dart';
-import 'package:than_reader/platforms/pages/novel/novel_content/novel_chapter_content_reader_sheet.dart';
+import 'package:than_reader/platforms/pages/novel/keys.dart';
+import 'package:than_reader/platforms/pages/novel/novel_chapter_content/novel_chapter_content_reader_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/routes.dart';
 
 class NovelChapterContentReaderProps {

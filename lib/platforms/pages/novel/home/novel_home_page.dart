@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:dual_store/dual_store.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:than_reader/platforms/pages/novel/home/novel_info_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/home/novel_thumb_item.dart';
 import 'package:than_reader/ui/build_context_x.dart';
 import 'package:than_reader/const_keys.dart';
@@ -14,7 +15,7 @@ import 'package:than_reader/ui/dialog/prompt_alert_dialog.dart';
 import 'package:than_reader/platforms/pages/novel/novel_controller.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_file.dart';
 import 'package:than_reader/platforms/pages/novel/home/novel_file_item_menu.dart';
-import 'package:than_reader/platforms/pages/novel/desc_page/novel_desc_home_page.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/novel_desc_home_page.dart';
 
 class NovelHomePage extends StatefulWidget {
   const new({super.key});
@@ -80,6 +81,10 @@ class _NovelHomePageState extends State<NovelHomePage> {
     }
   }
 
+  void _onInfo(NovelFile file) {
+    NovelInfoSheet.show(context, file);
+  }
+
   void _onReanme(NovelFile file) async {
     final txt = await showPromptAlertDialog(
       context,
@@ -125,6 +130,7 @@ class _NovelHomePageState extends State<NovelHomePage> {
       context,
       file: file,
       props: .new(
+        onInfo: () => _onInfo(file),
         onRename: () => _onReanme(file),
         onDelete: () => _onDelete(file),
       ),

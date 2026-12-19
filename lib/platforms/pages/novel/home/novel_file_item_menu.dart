@@ -5,10 +5,12 @@ import 'package:than_reader/ui/build_context_x.dart';
 class NovelFileItemMenuProps {
   final VoidCallback onRename;
   final VoidCallback onDelete;
+  final VoidCallback onInfo;
 
-  const NovelFileItemMenuProps({
+  const new({
     required this.onRename,
     required this.onDelete,
+    required this.onInfo,
   });
 }
 
@@ -45,6 +47,16 @@ class _NovelFileItemMenuState extends State<NovelFileItemMenu> {
         child: Column(
           spacing: 10,
           children: [
+            ListTile(
+              tileColor: col.surfaceContainer,
+              shape: RoundedRectangleBorder(borderRadius: .circular(14)),
+              leading: Icon(Icons.info_outline_rounded),
+              title: Text('File Info'),
+              onTap: () {
+                context.pop();
+                widget.props.onInfo();
+              },
+            ),
             ListTile(
               tileColor: col.surfaceContainer,
               shape: RoundedRectangleBorder(borderRadius: .circular(14)),

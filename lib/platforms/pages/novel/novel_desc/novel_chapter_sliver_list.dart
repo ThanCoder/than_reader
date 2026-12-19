@@ -8,18 +8,25 @@ import 'package:than_reader/core/controller/i_controller.dart';
 import 'package:than_reader/platforms/pages/novel/bookmark/chapter_bookmark_action.dart';
 import 'package:than_reader/platforms/pages/novel/bookmark/chapter_bookmark_toggle.dart';
 import 'package:than_reader/platforms/pages/novel/bookmark/novel_bookmark_home.dart';
-import 'package:than_reader/platforms/pages/novel/desc_page/chapter_list_item_menu_sheet.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/chapter_list_item_menu_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/platforms/pages/novel/novel_controller.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_desc.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/novel_desc_controller.dart';
 import 'package:than_reader/platforms/pages/novel/routes.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
 import 'package:than_reader/ui/index.dart';
 
 class NovelChapterSliverList extends StatefulWidget {
-  const new({super.key, required this.db, required this.desc});
+  const new({
+    super.key,
+    required this.db,
+    required this.desc,
+    required this.descController,
+  });
   final DualStore db;
   final NovelDesc desc;
+  final NovelDescController descController;
 
   @override
   State<NovelChapterSliverList> createState() => _NovelChapterSliverListState();
@@ -31,7 +38,6 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
   @override
   void initState() {
     super.initState();
-
     _sub = box.events.all.listen((event) {
       if (event is BoxAdded) {
         final val = event.value;
@@ -62,6 +68,7 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
         setState(() {});
       }
     });
+
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) => init());
   }
 
@@ -102,7 +109,27 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
   }
 
   void _loadConfigStorage() async {
-    configCon.loadInit(widget.desc.id);
+    await configCon.loadInit(widget.desc.id);
+    _checkLastMark();
+  }
+
+  void _checkLastMark() async {
+    int index = 0;
+    for (var item in _currentChapterList) {
+      final hasLastMark = configCon.existsRecentStorage(item);
+      if (hasLastMark) {
+        widget.descController.novelChapterSliverListState.hasLastMark =
+            hasLastMark;
+        widget.descController.novelChapterSliverListState.scrollToItemPos =
+            index;
+        widget.descController.addEvent(NovelDescControllerHasJumpLastMark());
+        return;
+      }
+      index++;
+    }
+    widget.descController.novelChapterSliverListState.scrollToItemPos = -1;
+    widget.descController.novelChapterSliverListState.hasLastMark = false;
+    widget.descController.addEvent(NovelDescControllerHasJumpLastMark());
   }
 
   void _saveConfigStorage() async {
@@ -162,7 +189,7 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
     } else {
       _list.sortChapter(smToBg: false);
     }
-
+    _checkLastMark();
     if (!mounted) return;
     setState(() {});
   }
@@ -276,6 +303,7 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
     return GestureDetector(
       onTap: () {
         NovelChapterSliverList.lang = e;
+
         _onSort();
       },
       child: Container(
@@ -308,52 +336,105 @@ class _NovelChapterSliverListState extends State<NovelChapterSliverList> {
         ),
       );
     }
+    final separatorHeight =
+        widget.descController.novelChapterSliverListState.separatorHeight;
     return SliverList.separated(
-      separatorBuilder: (context, index) => SizedBox(height: 10),
+      separatorBuilder: (context, index) => SizedBox(height: separatorHeight),
       itemCount: list.length,
       itemBuilder: (context, index) {
         final item = list[index];
-        return listItem(item);
+        return listItem(index, item);
       },
     );
   }
 
-  Widget listItem(NovelChapter item) {
-    final isLast = configCon.existsRecentStorage(item);
+  Widget listItem(int index, NovelChapter item) {
+    final hasLastMark = configCon.existsRecentStorage(item);
 
-    return GestureDetector(
-      onSecondaryTap: () => showItemMenu(item),
-      child: ListTile(
-        tileColor: isLast ? col.primaryContainer : col.surfaceContainer,
-        shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-        title: Row(
-          children: [
-            Text(
-              item.chapter.toString().replaceAll('.0', ''),
-              style: TextStyle(fontSize: 18, fontWeight: .bold),
-            ),
-            SizedBox(width: 10),
-            Container(
-              padding: .symmetric(vertical: 2, horizontal: 4),
-              decoration: BoxDecoration(
-                color: col.primary,
-                borderRadius: .circular(14),
-              ),
-              child: Text(
-                item.lang.label,
-                style: TextStyle(color: col.onPrimary, fontSize: 12),
-              ),
-            ),
-          ],
+    final bg = hasLastMark ? col.primaryContainer : col.surfaceContainerLow;
+
+    final fg = hasLastMark ? col.onPrimaryContainer : col.onSurface;
+
+    final border = hasLastMark ? col.primary : col.outlineVariant;
+
+    return SizedBox(
+      height: widget.descController.novelChapterSliverListState.itemHeight,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: border.withValues(alpha: hasLastMark ? 0.65 : 0.5),
+            width: hasLastMark ? 1.3 : 1,
+          ),
         ),
-        subtitle: Column(
-          crossAxisAlignment: .start,
-          spacing: 4,
-          children: [Text(item.title), Text(item.date.formatDate())],
+        child: InkWell(
+          onSecondaryTap: () => showItemMenu(item),
+          onTap: () => goReader(item),
+          onLongPress: () => showItemMenu(item),
+          mouseCursor: SystemMouseCursors.click,
+          borderRadius: BorderRadius.circular(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 4,
+                  children: [
+                    // chapter
+                    Row(
+                      children: [
+                        Text(
+                          item.chapter.toString().replaceAll('.0', ''),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: fg,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2,
+                            horizontal: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: col.tertiary,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            item.lang.label,
+                            style: TextStyle(
+                              color: col.onTertiary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: TextStyle(color: fg),
+                    ),
+                    Text(
+                      item.date.formatDate(),
+                      style: TextStyle(
+                        color: col.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // const Spacer(),
+              ChapterBookmarkToggle(item: item),
+            ],
+          ),
         ),
-        trailing: ChapterBookmarkToggle(item: item),
-        onTap: () => goReader(item),
-        onLongPress: () => showItemMenu(item),
       ),
     );
   }

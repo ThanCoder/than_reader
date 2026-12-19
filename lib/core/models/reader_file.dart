@@ -12,7 +12,8 @@ class ReaderFile {
   final DateTime date;
   final String configId;
   final ReaderFileType type;
-  const ReaderFile({
+
+  const new({
     required this.name,
     required this.path,
     required this.parentPath,

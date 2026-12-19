@@ -4,7 +4,9 @@ import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:dual_store/dual_store.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:than_reader/platforms/pages/novel/desc_page/novel_desc_menu_sheet.dart';
+import 'package:than_reader/core/controller/i_controller.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/novel_desc_controller.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/novel_desc_menu_sheet.dart';
 import 'package:than_reader/platforms/pages/novel/novel_config_controller.dart';
 import 'package:than_reader/platforms/pages/novel/novel_util.dart';
 import 'package:than_reader/platforms/pages/novel/routes.dart';
@@ -14,7 +16,7 @@ import 'package:than_reader/const_keys.dart';
 import 'package:than_reader/platforms/pages/novel/db_compact_menu.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_chapter.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_desc.dart';
-import 'package:than_reader/platforms/pages/novel/desc_page/novel_chapter_sliver_list.dart';
+import 'package:than_reader/platforms/pages/novel/novel_desc/novel_chapter_sliver_list.dart';
 import 'package:than_reader/platforms/pages/novel/forms/novel_edit_form.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_file.dart';
 import 'package:than_reader/ui/dialog/index.dart';
@@ -41,6 +43,7 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
   void dispose() {
     db.dispose();
     _novelCfController.saveRecentStorage();
+    _con.dispose();
     super.dispose();
   }
 
@@ -53,6 +56,8 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
   int imgDataId = -1;
   Uint8List? _imgData;
   final _novelCfController = NovelConfigController.instance;
+  final _con = NovelDescController();
+  final _scrollController = ScrollController();
 
   Future<void> init() async {
     await db.open(widget.file.path);
@@ -178,11 +183,39 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
     );
   }
 
+  void _jumpLastMark() {
+    if (!_scrollController.hasClients) return;
+    final index = _con.novelChapterSliverListState.scrollToItemPos;
+    final itemHeight = _con.novelChapterSliverListState.itemHeight;
+    final separatorHeight = _con.novelChapterSliverListState.separatorHeight;
+    final headerHeight = _con.headerHeight;
+    // print('index: $index - itemHeight: $itemHeight');
+    final offset = (index * (itemHeight + separatorHeight)) + headerHeight;
+    _scrollController.animateTo(
+      offset.clamp(0.0, _scrollController.position.maxScrollExtent),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
+  }
+
   ColorScheme get col => Theme.of(context).colorScheme;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: _body);
+    return StreamBuilder(
+      stream: _con.events.whereType<NovelDescControllerHasJumpLastMark>(),
+      builder: (context, asyncSnapshot) {
+        return Scaffold(
+          body: _body,
+          floatingActionButton: !_con.novelChapterSliverListState.hasLastMark
+              ? null
+              : FloatingActionButton(
+                  onPressed: _jumpLastMark,
+                  child: Icon(Icons.gps_fixed_outlined),
+                ),
+        );
+      },
+    );
   }
 
   Widget get _body {
@@ -195,6 +228,7 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
         return RefreshIndicator.adaptive(
           onRefresh: init,
           child: CustomScrollView(
+            controller: _scrollController,
             physics: AlwaysScrollableScrollPhysics(),
             slivers: [
               _appbar(),
@@ -206,7 +240,11 @@ class NovelDescHomePageState extends State<NovelDescHomePage> {
               if (desc != null)
                 SliverPadding(
                   padding: .symmetric(vertical: 10, horizontal: 15),
-                  sliver: NovelChapterSliverList(db: db, desc: desc!),
+                  sliver: NovelChapterSliverList(
+                    db: db,
+                    desc: desc!,
+                    descController: _con,
+                  ),
                 ),
               SliverToBoxAdapter(child: SizedBox(height: 80)),
             ],
