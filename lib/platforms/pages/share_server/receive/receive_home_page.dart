@@ -147,7 +147,7 @@ class _ReceiveHomePageState extends State<ReceiveHomePage> {
             if (!isLoading && _connectAddress != null)
               SliverToBoxAdapter(child: _search()),
             // body
-            if (!isLoading && _connectAddress != null)
+            if (!isLoading && _connectAddress != null && !isSearch)
               SliverPadding(
                 padding: .symmetric(vertical: 10, horizontal: 15),
                 sliver: ReceiveNovelListSection(

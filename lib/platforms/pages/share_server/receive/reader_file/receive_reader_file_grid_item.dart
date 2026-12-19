@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/core/models/reader_file.dart';
 import 'package:than_reader/platforms/components/reader_type_icon.dart';
+import 'package:than_reader/ui/build_context_x.dart';
 
 import '../components/share_image.dart';
 
 class ReceiveReaderFileGridItem extends StatelessWidget {
-  const ReceiveReaderFileGridItem({
+  const new({
     super.key,
     required this.file,
     required this.host,
-    required this.onClicked,
+    required this.onClicked, required this.onExists,
   });
   final ReaderFile file;
   final String host;
   final void Function(ReaderFile file) onClicked;
+  final bool Function(ReaderFile file) onExists;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,21 @@ class ReceiveReaderFileGridItem extends StatelessWidget {
             Positioned.fill(
               child: ShareImage(
                 url: 'http://$host/api/thumbnail/${file.configId}',
+              ),
+            ),
+            if(onExists(file))
+            Positioned(
+              left: 3,
+              top: 3,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.colorScheme.onTertiary,
+                  borderRadius: .circular(14),
+                ),
+                child: Icon(
+                  Icons.download_done_outlined,
+                  color: context.colorScheme.tertiary,
+                ),
               ),
             ),
             Positioned(right: 0, top: 0, child: ReaderTypeIcon(file: file)),

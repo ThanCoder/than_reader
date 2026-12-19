@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:than_reader/core/controller/all_files/all_file_controller.dart';
+import 'package:than_reader/core/controller/i_controller.dart';
 import 'package:than_reader/core/models/reader_file.dart';
 import 'package:than_reader/core/utils/platform_util.dart';
 import 'package:than_reader/platforms/pages/share_server/receive/components/share_download_menu.dart';
@@ -24,6 +26,16 @@ class _ReceiveReaderFileGridListState extends State<ReceiveReaderFileGridList> {
       file: file,
       props: .new(
         onDownload: () async {
+          final exists = _onExists(file);
+          if (exists) {
+            final conf = await showConfirmDialog(
+              context,
+              'Want To Download?',
+              title: 'Download Confirm',
+              confirmText: 'Override Download',
+            );
+            if (!conf) return;
+          }
           final hostUr = 'http://${widget.connectAddress}';
           final outPath = await PlatformUtil.getOutPath(
             '${file.name}.${file.type.extname}',
@@ -35,9 +47,19 @@ class _ReceiveReaderFileGridListState extends State<ReceiveReaderFileGridList> {
             file: file,
             outPath: outPath,
           );
+          await _allFileCon.loadAll();
         },
       ),
     );
+  }
+
+  late final _allFileCon = ControllerManager.read<AllFileController>();
+
+  bool _onExists(ReaderFile file) {
+    if (_allFileCon.list.isNotEmpty) {
+      return _allFileCon.list.any((e) => e.configId == file.configId);
+    }
+    return false;
   }
 
   @override
@@ -66,7 +88,16 @@ class _ReceiveReaderFileGridListState extends State<ReceiveReaderFileGridList> {
             ),
           ),
         ),
-        SliverGrid.builder(
+        _listWidget(),
+      ],
+    );
+  }
+
+  Widget _listWidget() {
+    return StreamBuilder(
+      stream: _allFileCon.events.whereType<AllFileControllerLoaded>(),
+      builder: (context, asyncSnapshot) {
+        return SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 220,
             childAspectRatio: .68,
@@ -80,10 +111,11 @@ class _ReceiveReaderFileGridListState extends State<ReceiveReaderFileGridList> {
               file: file,
               host: widget.connectAddress!,
               onClicked: download,
+              onExists: _onExists,
             );
           },
-        ),
-      ],
+        );
+      },
     );
   }
 }

@@ -1,12 +1,14 @@
-import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/core/controller/i_controller.dart';
 import 'package:than_reader/core/utils/platform_util.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_file.dart';
+import 'package:than_reader/platforms/pages/novel/novel_controller.dart';
 import 'package:than_reader/platforms/pages/share_server/receive/novel_database/novel_download_menu.dart';
 import 'package:than_reader/platforms/pages/share_server/receive/novel_database/novel_downloader_dialog.dart';
 import 'package:than_reader/platforms/pages/share_server/receive/novel_database/receive_novel_grid_item.dart';
+import 'package:than_reader/platforms/pages/share_server/receive/novel_database/share_novel_state.dart';
 import 'package:than_reader/ui/build_context_x.dart';
+import 'package:than_reader/ui/dialog/confirm_alert_dialog.dart';
 
 import '../share_receive_controller.dart';
 
@@ -34,9 +36,20 @@ class _ReceiveNovelListSectionState extends State<ReceiveNovelListSection> {
       file: file,
       props: .new(
         onDownload: () async {
+          final exists = _onExists(file);
+          if (exists) {
+            final conf = await showConfirmDialog(
+              context,
+              'Want To Download?',
+              title: 'Download Confirm',
+              confirmText: 'Override Download',
+            );
+            if (!conf) return;
+          }
+
           final hostUr = 'http://${widget.connectAddress}';
           final outPath = await PlatformUtil.getOutPath(
-            '${file.name}.${file.name.extName}',
+            '${file.name}.${file.ext}',
           );
           if (!mounted) return;
           await NovelDownloaderDialog.show(
@@ -45,9 +58,19 @@ class _ReceiveNovelListSectionState extends State<ReceiveNovelListSection> {
             file: file,
             outPath: outPath,
           );
+          await _novelCon.fetchList();
         },
       ),
     );
+  }
+
+  final _novelCon = NovelController();
+
+  bool _onExists(NovelFile file) {
+    if (_novelCon.list.isNotEmpty) {
+      return _novelCon.list.any((e) => e.id == file.id);
+    }
+    return false;
   }
 
   @override
@@ -71,55 +94,64 @@ class _ReceiveNovelListSectionState extends State<ReceiveNovelListSection> {
                   ),
                 ),
               ),
-            if (state.list.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Container(
-                  margin: .only(bottom: 12),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      Text(
-                        'Novel Databases',
-                        style: context.textTheme.headlineMedium,
-                      ),
-                      Text(
-                        '${state.list.length}',
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          color: context.colorScheme.tertiary,
-                        ),
-                      ),
-                      Spacer(),
-                      if (state.list.length > _takeLen)
-                        FilledButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _allShow = !_allShow;
-                            });
-                          },
-                          label: Text(_allShow ? 'Collpese' : 'SeeAll'),
-                          icon: Icon(Icons.arrow_forward_ios_outlined),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+            if (state.list.isNotEmpty) _emptyList(context, state),
 
-            if (state.list.isNotEmpty)
-              SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 220,
-                  childAspectRatio: .68,
-                  crossAxisSpacing: 2,
-                  mainAxisSpacing: 2,
-                ),
-                itemCount: list.length,
-                itemBuilder: (context, index) => ReceiveNovelGridItem(
-                  connectAddress: widget.connectAddress,
-                  file: list[index],
-                  onClicked: _onClicked,
-                ),
+            if (state.list.isNotEmpty) _novelList(list),
+          ],
+        );
+      },
+    );
+  }
+
+  SliverToBoxAdapter _emptyList(BuildContext context, ShareNovelState state) {
+    return SliverToBoxAdapter(
+      child: Container(
+        margin: .only(bottom: 12),
+        child: Row(
+          spacing: 10,
+          children: [
+            Text('Novel Databases', style: context.textTheme.headlineMedium),
+            Text(
+              '${state.list.length}',
+              style: context.textTheme.headlineMedium?.copyWith(
+                color: context.colorScheme.tertiary,
+              ),
+            ),
+            Spacer(),
+            if (state.list.length > _takeLen)
+              FilledButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _allShow = !_allShow;
+                  });
+                },
+                label: Text(_allShow ? 'Collpese' : 'SeeAll'),
+                icon: Icon(Icons.arrow_forward_ios_outlined),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _novelList(List<NovelFile> list) {
+    return StreamBuilder(
+      stream: _novelCon.events.whereType<NovelControllerStateChanged>(),
+      builder: (context, asyncSnapshot) {
+        return SliverGrid.builder(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 220,
+            childAspectRatio: .68,
+            crossAxisSpacing: 2,
+            mainAxisSpacing: 2,
+          ),
+          itemCount: list.length,
+          itemBuilder: (context, index) => ReceiveNovelGridItem(
+            connectAddress: widget.connectAddress,
+            file: list[index],
+            onClicked: _onClicked,
+            exists: _onExists,
+          ),
         );
       },
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:than_reader/platforms/pages/novel/models/novel_file.dart';
 import 'package:than_reader/platforms/pages/share_server/receive/components/share_image.dart';
+import 'package:than_reader/ui/index.dart';
 
 class ReceiveNovelGridItem extends StatelessWidget {
   const new({
@@ -8,10 +9,12 @@ class ReceiveNovelGridItem extends StatelessWidget {
     required this.connectAddress,
     required this.file,
     required this.onClicked,
+    required this.exists,
   });
   final String connectAddress;
   final NovelFile file;
   final void Function(NovelFile file) onClicked;
+  final bool Function(NovelFile file) exists;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,21 @@ class ReceiveNovelGridItem extends StatelessWidget {
                 url: 'http://$connectAddress/api/novel-cover/${file.id}',
               ),
             ),
-            // Positioned(right: 0, top: 0, child: ReaderTypeIcon(file: file)),
+            if (exists(file))
+              Positioned(
+                right: 2,
+                top: 3,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: context.colorScheme.onTertiary,
+                    borderRadius: .circular(14),
+                  ),
+                  child: Icon(
+                    Icons.download_done_outlined,
+                    color: context.colorScheme.tertiary,
+                  ),
+                ),
+              ),
             Positioned(left: 0, right: 0, bottom: 0, child: _content(col)),
           ],
         ),
