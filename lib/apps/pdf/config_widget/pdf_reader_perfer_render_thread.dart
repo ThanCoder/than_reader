@@ -3,25 +3,15 @@ import 'package:t_pdf_reader/t_pdf_reader.dart';
 import 'package:than_reader/const_keys.dart';
 import 'package:than_reader/core/utils/app_utils.dart';
 
-extension IPageImageWorkerTypeX on IPageImageWorkerType {
-  static IPageImageWorkerType fromValue(String val) {
-    return IPageImageWorkerType.values.firstWhere(
-      (e) => e.name == val,
-      orElse: () => .multiThread,
-    );
-  }
-}
-
 class PdfReaderPerferRenderThread extends StatefulWidget {
   const new({super.key});
 
-  static IPageImageWorkerType get currentThread =>
-      IPageImageWorkerTypeX.fromValue(
-        AppUtil.instance.config.getString(
-          pdfReaderPreferPageImageRenderThreadTypeKey,
-          IPageImageWorkerType.multiThread.name,
-        ),
-      );
+  static PageImageWorkerType get currentThread => .fromValue(
+    AppUtil.instance.config.getString(
+      pdfReaderPreferPageImageRenderThreadTypeKey,
+      PageImageWorkerType.multiThread.name,
+    ),
+  );
 
   @override
   State<PdfReaderPerferRenderThread> createState() =>
@@ -32,9 +22,9 @@ class _PdfReaderPerferRenderThreadState
     extends State<PdfReaderPerferRenderThread> {
   final cf = AppUtil.instance.config;
 
-  final items = IPageImageWorkerType.values
+  final items = PageImageWorkerType.values
       .map(
-        (e) => DropdownMenuItem<IPageImageWorkerType>(
+        (e) => DropdownMenuItem<PageImageWorkerType>(
           value: e,
           child: Text(e.label),
         ),
@@ -82,11 +72,11 @@ class _PdfReaderPerferRenderThreadState
               (e) => e.key == pdfReaderPreferPageImageRenderThreadTypeKey,
             ),
             builder: (context, asyncSnapshot) {
-              final type = IPageImageWorkerTypeX.fromValue(
+              final type = PageImageWorkerType.fromValue(
                 cf.getString(pdfReaderPreferPageImageRenderThreadTypeKey),
               );
               return DropdownButtonHideUnderline(
-                child: DropdownButton<IPageImageWorkerType>(
+                child: DropdownButton<PageImageWorkerType>(
                   borderRadius: .circular(15),
                   value: type,
                   items: items,

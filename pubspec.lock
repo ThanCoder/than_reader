@@ -855,11 +855,9 @@ packages:
   t_pdf_reader:
     dependency: "direct main"
     description:
-      path: "."
-      ref: HEAD
-      resolved-ref: b28ea8c96137ea97ba76c06b0a6c6738fdfe3119
-      url: "https://github.com/ThanCoder/t_pdf_reader.git"
-    source: git
+      path: "/home/thancoder/projects/dart_plugins/t_pdf_reader"
+      relative: false
+    source: path
     version: "2.1.0"
   t_server:
     dependency: "direct main"
@@ -889,10 +887,9 @@ packages:
   than_pdf_engine:
     dependency: transitive
     description:
-      name: than_pdf_engine
-      sha256: a593932915fdb0a895ea436b9e760555184d6598b974f11c771ef16e6646272c
-      url: "https://pub.dev"
-    source: hosted
+      path: "../../dart_plugins/than_pdf_engine"
+      relative: true
+    source: path
     version: "1.2.1"
   than_pkg_android:
     dependency: "direct main"

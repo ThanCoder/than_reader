@@ -3,7 +3,7 @@ description: "PDF Reader App Material UI."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 repository: https://github.com/ThanCoder/than_reader.git
 
-version: 3.4.0
+version: 3.5.0
 
 environment:
   sdk: ^3.14.0
@@ -33,7 +33,8 @@ dependencies:
   cached_network_image: ^4.0.0
 
   t_pdf_reader:
-    git: https://github.com/ThanCoder/t_pdf_reader.git
+    # git: https://github.com/ThanCoder/t_pdf_reader.git
+    path: /home/thancoder/projects/dart_plugins/t_pdf_reader
   t_server:
     git: https://github.com/ThanCoder/t_server.git
   dual_store:
