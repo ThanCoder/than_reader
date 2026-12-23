@@ -10,7 +10,7 @@ import 'package:than_reader/core/models/reader_file.dart';
 class PlatformUtil {
   static Future<void> launchUrl(String url) async {
     if (Platform.isLinux) {
-      await ThanPkgLinux.getInstance.launcher.launchUrl(url);
+      await ThanPkgLinux.instance.launcher.launchUrl(url);
       return;
     }
     if (Platform.isAndroid) {
@@ -21,8 +21,7 @@ class PlatformUtil {
 
   static Future<String> getOutPath(String name) async {
     if (Platform.isLinux) {
-      final p = await ThanPkgLinux.getInstance.pathHandler
-          .getDownloadsDirectory();
+      final p = await ThanPkgLinux.instance.pathHandler.getDownloadsDirectory();
       return p!.join(name);
     }
     if (Platform.isAndroid) {

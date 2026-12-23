@@ -22,13 +22,11 @@ void main() async {
 
   if (Platform.isLinux) {
     final cf = AppUtil.instance.config;
-    await ThanPkgLinux.getInstance.window.setWindowSize(
+    await ThanPkgLinux.instance.window.setWindowSize(
       width: cf.getDouble(appWindowWidthKey, 600).toInt(),
       height: cf.getDouble(appWindowHeightKey, 400).toInt(),
     );
-    await ThanPkgLinux.getInstance.window.setWindowTitle(
-      AppUtil.instance.appName,
-    );
+    await ThanPkgLinux.instance.window.setWindowTitle(AppUtil.instance.appName);
   }
 
   await ReaderInfoStore.instance.init(

@@ -37,7 +37,7 @@ class AppUtil {
 
     // linux
     if (Platform.isLinux) {
-      final pkg = ThanPkgLinux.getInstance.pathHandler;
+      final pkg = ThanPkgLinux.instance.pathHandler;
       final cd = await pkg.getApplicationTemporaryDirectory();
       if (cd != null) {
         _cacheDir = cd;
@@ -47,7 +47,7 @@ class AppUtil {
         _configDir = cfd;
       }
       // info
-      // final info = await ThanPkgLinux.getInstance.info.getAppInfo();
+      // final info = await ThanPkgLinux.instance.info.getAppInfo();
       // packageName = info!.packageName;
       // versionName = info.version;
     } else

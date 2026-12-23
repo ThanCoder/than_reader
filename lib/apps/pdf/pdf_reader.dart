@@ -157,7 +157,7 @@ class _PdfReaderState extends State<PdfReader> {
       ThanPkgAndroid.instance.osHandler.keepScreenOn(config.isKeepScreen);
     }
     if (Platform.isLinux) {
-      ThanPkgLinux.getInstance.window.setFullscreen(config.isFullscreen);
+      ThanPkgLinux.instance.window.setFullscreen(config.isFullscreen);
     }
     controller.action.scrollbarEnable(config.scrollbarEnable);
   }
@@ -183,7 +183,7 @@ class _PdfReaderState extends State<PdfReader> {
   void existsFullscreen() {
     if (config.isFullscreen == false) return;
     if (Platform.isLinux) {
-      ThanPkgLinux.getInstance.window.setFullscreen(false);
+      ThanPkgLinux.instance.window.setFullscreen(false);
     }
     config = config.copyWith(isFullscreen: false);
     setState(() {});
@@ -192,7 +192,7 @@ class _PdfReaderState extends State<PdfReader> {
   void toggleFullscreen() {
     config = config.copyWith(isFullscreen: !config.isFullscreen);
     if (Platform.isLinux) {
-      ThanPkgLinux.getInstance.window.setFullscreen(config.isFullscreen);
+      ThanPkgLinux.instance.window.setFullscreen(config.isFullscreen);
     }
 
     setState(() {});
@@ -230,7 +230,7 @@ class _PdfReaderState extends State<PdfReader> {
       ThanPkgAndroid.instance.osHandler.keepScreenOn(false);
     }
     if (Platform.isLinux) {
-      ThanPkgLinux.getInstance.window.setFullscreen(false);
+      ThanPkgLinux.instance.window.setFullscreen(false);
     }
     if (!mounted) return;
     Navigator.pop<PdfConfig>(context, newCof);

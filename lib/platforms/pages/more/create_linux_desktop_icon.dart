@@ -40,7 +40,7 @@ class CreateLinuxDesktopIcon extends StatefulWidget {
 }
 
 class _CreateLinuxDesktopIconState extends State<CreateLinuxDesktopIcon> {
-  final pkg = ThanPkgLinux.getInstance.pathHandler;
+  final pkg = ThanPkgLinux.instance.pathHandler;
 
   void _createDesktop() async {
     final env = Platform.environment['HOME'];

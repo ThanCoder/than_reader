@@ -36,7 +36,7 @@ class _AppVersionViewState extends State<AppVersionView> {
       trailing: Icon(Icons.launch_outlined),
       onTap: () {
         if (Platform.isLinux) {
-          ThanPkgLinux.getInstance.launcher.launchUrl(
+          ThanPkgLinux.instance.launcher.launchUrl(
             'https://github.com/ThanCoder/than_reader/releases',
           );
         }
