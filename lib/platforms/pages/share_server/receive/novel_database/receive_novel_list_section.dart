@@ -30,6 +30,20 @@ class _ReceiveNovelListSectionState extends State<ReceiveNovelListSection> {
   bool _allShow = false;
   final int _takeLen = 4;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_)=> _init());
+  }
+
+  void _init() async {
+    if (_novelCon.list.isEmpty) {
+      await _novelCon.fetchList();
+    }
+    if (!mounted) return;
+    setState(() {});
+  }
+
   void _onClicked(NovelFile file) async {
     await NovelDownloadMenu.show(
       context,

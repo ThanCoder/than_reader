@@ -147,6 +147,9 @@ class ShareController {
         ctx.response.text('ID: `$id` Not Found!');
         return;
       }
+      if (con.list.isEmpty) {
+        await con.fetchList();
+      }
       final novel = con.list[index];
       final thumbFile = NovelUtil.instance.getCoverCacheFile(novel);
       if (!thumbFile.existsSync()) {
