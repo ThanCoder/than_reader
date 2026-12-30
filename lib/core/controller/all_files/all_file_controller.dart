@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cfb_store/cfb_store.dart';
 import 'package:dart_core_extensions/dart_core_extensions.dart';
+import 'package:flutter/foundation.dart';
 import 'package:than_reader/core/controller/all_files/all_file_state.dart';
 import 'package:than_reader/core/controller/i_controller.dart';
 import 'package:than_reader/core/models/reader_file.dart';
@@ -129,19 +130,23 @@ class AllFileController extends IController {
     adultBook.clear();
     completedBook.clear();
 
-    for (var e in map.entries) {
-      final key = e.key;
-      final value = e.value;
+    try {
+      for (var e in map.entries) {
+        final key = e.key;
+        final value = e.value;
 
-      final cf = await ReaderConfigUtil.instance.getPdfConfigOrNull(value);
-      if (cf != null) {
-        if (cf.isAdult) {
-          adultBook.add(key);
-        }
-        if (cf.isCompleted) {
-          completedBook.add(key);
+        final cf = await ReaderConfigUtil.instance.getPdfConfigOrNull(value);
+        if (cf != null) {
+          if (cf.isAdult) {
+            adultBook.add(key);
+          }
+          if (cf.isCompleted) {
+            completedBook.add(key);
+          }
         }
       }
+    } catch (e) {
+      debugPrint('[AllFileController:_fetchConfig]: $e');
     }
 
     addEvent(AllFileControllerConfigStateChanged(null));

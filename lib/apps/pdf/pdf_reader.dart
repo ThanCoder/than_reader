@@ -9,16 +9,12 @@ import 'package:t_pdf_reader/t_pdf_reader.dart';
 import 'package:than_pkg_android/than_pkg_android.dart';
 import 'package:than_pkg_linux/than_pkg_linux.dart';
 import 'package:than_reader/apps/pdf/config_widget/pdf_config_menu.dart';
-import 'package:than_reader/apps/pdf/config_widget/pdf_reader_perfer_render_thread.dart';
 import 'package:than_reader/apps/pdf/pdf_reader_bookmark_drawer.dart';
-import 'package:than_reader/apps/pdf/config_widget/preload_page_view.dart';
 import 'package:than_reader/apps/pdf/reader_theme_mode.dart';
 import 'package:than_reader/core/models/reader_file.dart';
 import 'package:than_reader/core/reader_config/pdf_config.dart';
 import 'package:than_reader/ui/build_context_x.dart';
 import 'package:than_reader/ui/dialog/snack_alert.dart';
-
-import 'config_widget/pdf_scrollbar_toggler_btn.dart';
 
 class PdfReader extends StatefulWidget {
   const PdfReader({super.key, required this.file, required this.config});
@@ -50,7 +46,7 @@ class PdfReader extends StatefulWidget {
 }
 
 class _PdfReaderState extends State<PdfReader> {
-  late final TPdfController controller;
+  final controller = TPdfController();
   late PdfConfig config;
   StreamSubscription? readerAttachSub;
   StreamSubscription? pdfStreamSub;
@@ -63,54 +59,15 @@ class _PdfReaderState extends State<PdfReader> {
     st.start();
 
     config = widget.config;
-    controller = TPdfController(
-      pageImageWorkerType: PdfReaderPerferRenderThread.currentThread,
-      widgetBuilder: TPdfWidgetBuilder(
-        footerBuilder: (context, pageOffset) => Container(
-          width: pageOffset.width,
-          color: Colors.white,
-          child: Center(
-            child: Text(
-              'Page: ${pageOffset.pageIndex + 1}',
-              style: TextStyle(color: Colors.black),
-            ),
-          ),
-        ),
-      ),
-      eventBuilder: TPdfEventBuilder(
-        onKeyEventAfterConfig: (node, event) {
-          if (event is KeyDownEvent) {
-            if (event.physicalKey == .keyF) {
-              toggleFullscreen();
-              return .handled;
-            }
-            if (event.physicalKey == .escape) {
-              existsFullscreen();
-              return .handled;
-            }
-            // print(event.physicalKey);
-            if (event.physicalKey == .minus) {
-              controller.action.zoomOut();
-              return .handled;
-            }
-            if (event.physicalKey == .equal) {
-              controller.action.zoomIn();
-              return .handled;
-            }
-          }
-          return .ignored;
-        },
-      ),
-    );
+
     super.initState();
     if (Platform.isAndroid) {
       ThanPkgAndroid.instance.flutterUtils.toggleFullscreen(true);
     }
-
-    readerAttachSub = controller.attached.listen((_) {
+    controller.attached.listen((_) {
       changedConfig();
 
-      pdfStreamSub = controller.stream.ready.listen((_) {
+      pdfStreamSub = controller.stream.initalized.listen((_) {
         st.stop();
         if (mounted) {
           String msg = '${st.elapsedMilliseconds} ms';
@@ -121,18 +78,20 @@ class _PdfReaderState extends State<PdfReader> {
         }
         init();
       });
+      if (!mounted) return;
+      setState(() {});
     });
     configStreamSub = cf.stream.put.listen((event) {
       if (event.key == PdfReader.maxCountKey) {
-        final maxCount = cf.getInt(PdfReader.maxCountKey, 200);
-        controller.action.setPageImageCache(maxCount: maxCount);
+        // final maxCount = cf.getInt(PdfReader.maxCountKey, 200);
+        // controller.action.setPageImageCache(maxCount: maxCount);
       }
       if (event.key == PdfReader.maxSizeBytesKey) {
-        final maxSizeBytes = cf.getInt(
-          PdfReader.maxSizeBytesKey,
-          10 * 1024 * 1024,
-        );
-        controller.action.setPageImageCache(maxSizeBytes: maxSizeBytes);
+        // final maxSizeBytes = cf.getInt(
+        //   PdfReader.maxSizeBytesKey,
+        //   10 * 1024 * 1024,
+        // );
+        // controller.action.setPageImageCache(maxSizeBytes: maxSizeBytes);
       }
     });
   }
@@ -159,22 +118,29 @@ class _PdfReaderState extends State<PdfReader> {
     if (Platform.isLinux) {
       ThanPkgLinux.instance.window.setFullscreen(config.isFullscreen);
     }
-    controller.action.scrollbarEnable(config.scrollbarEnable);
+    controller.action.addEvent(
+      .setScrollbarConfig(
+        controller.state.scrollbarConfig.copyWith(
+          enable: config.scrollbarEnable,
+        ),
+      ),
+    );
   }
 
   bool isReady = false;
   void init() {
     // controller.action.setPageImageCache();
     if (config.zoom != 1) {
-      controller.action.setZoom(config.zoom);
+      // controller.action.setZoom(config.zoom);
+      controller.action.addEvent(.setZoom(config.zoom));
     } else {
-      controller.action.setFitZoom();
+      controller.action.addEvent(.fitZoom());
     }
     if (config.page != 1) {
-      controller.action.jumpPage(config.page);
+      controller.action.addEvent(.jumpPage(config.page));
     }
-    controller.action.setPreloadPageCount(config.preloadPageCount);
-    controller.action.setRenderImageType(config.renderImageType);
+    // controller.action.setPreloadPageCount(config.preloadPageCount);
+    // controller.action.setRenderImageType(config.renderImageType);
     setState(() {
       isReady = true;
     });
@@ -212,13 +178,13 @@ class _PdfReaderState extends State<PdfReader> {
   void saveConfig() async {
     final state = controller.state;
     final newCof = config.copyWith(
-      page: state.page,
+      page: state.currentPage,
       totalPage: state.totalPage,
-      offsetX: state.currentOffsetX,
-      scrollbarEnable: state.scrollbarEnable,
+      offsetX: state.offsetX,
+      scrollbarEnable: state.scrollbarConfig.enable,
       zoom: state.zoom,
-      preloadPageCount: state.preloadPageCount,
-      renderImageType: state.renderImageType,
+      preloadPageCount: state.showVisiblePagesPreloadCount,
+      // renderImageType: state.renderImageType,
       type: config.type == .unknown ? .pdf : null,
     );
     await PdfReader.cf.writeAll();
@@ -253,7 +219,14 @@ class _PdfReaderState extends State<PdfReader> {
     );
     if (res != null) {
       config = res;
-      controller.action.scrollbarEnable(res.scrollbarEnable);
+      // controller.action.scrollbarEnable(res.scrollbarEnable);
+      controller.action.addEvent(
+        .setScrollbarConfig(
+          controller.state.scrollbarConfig.copyWith(
+            enable: res.scrollbarEnable,
+          ),
+        ),
+      );
       setState(() {});
       changedConfig();
     }
@@ -297,18 +270,20 @@ class _PdfReaderState extends State<PdfReader> {
               backgroundColor: col.surface,
               foregroundColor: col.onSurface,
             ),
-      endDrawer: StreamBuilder(
-        stream: controller.stream.pageChanged,
-        builder: (context, asyncSnapshot) {
-          return PdfReaderBookmarkDrawer(
-            config: config,
-            currentPage: controller.state.page,
-            onClicked: (page) {
-              controller.action.jumpPage(page);
-            },
-          );
-        },
-      ),
+      endDrawer: !controller.isAttached
+          ? null
+          : StreamBuilder(
+              stream: controller.stream.pageChanged,
+              builder: (context, asyncSnapshot) {
+                return PdfReaderBookmarkDrawer(
+                  config: config,
+                  currentPage: controller.state.currentPage,
+                  onClicked: (page) {
+                    controller.action.addEvent(.jumpPage(page));
+                  },
+                );
+              },
+            ),
       body: Stack(
         children: [
           Positioned.fill(
@@ -318,7 +293,8 @@ class _PdfReaderState extends State<PdfReader> {
             child: _pdfReader(),
           ),
           if (!config.isFullscreen)
-            Positioned(top: 0, left: 0, right: 0, child: _header(col)),
+            if (controller.isAttached)
+              Positioned(top: 0, left: 0, right: 0, child: _header(col)),
         ],
       ),
     );
@@ -332,7 +308,50 @@ class _PdfReaderState extends State<PdfReader> {
     return ClipRRect(
       child: ColorFiltered(
         colorFilter: .mode(Colors.white, blendMode),
-        child: TPdfReader(path: widget.file.path, controller: controller),
+        child: TPdfReader.file(
+          File(widget.file.path),
+          controller: controller,
+          uiBuilder: .new(
+            widgetBuilder: .new(
+              footerBuilder: (context, pageItem) => Container(
+                width: pageItem.width,
+                color: Colors.white,
+                child: Center(
+                  child: Text(
+                    'Page: ${pageItem.pageIndex + 1}',
+                    style: TextStyle(color: Colors.black),
+                  ),
+                ),
+              ),
+            ),
+            eventBuilder: .new(
+              onKeyEventAfterConfig: (node, event) {
+                if (event is KeyDownEvent) {
+                  if (event.physicalKey == .keyF) {
+                    toggleFullscreen();
+                    return .handled;
+                  }
+                  if (event.physicalKey == .escape) {
+                    existsFullscreen();
+                    return .handled;
+                  }
+                  // print(event.physicalKey);
+                  if (event.physicalKey == .minus) {
+                    // controller.action.zoomOut();
+                    controller.action.addEvent(.zoomOut());
+                    return .handled;
+                  }
+                  if (event.physicalKey == .equal) {
+                    // controller.action.zoomIn();
+                    controller.action.addEvent(.zoomIn());
+                    return .handled;
+                  }
+                }
+                return .ignored;
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -349,16 +368,7 @@ class _PdfReaderState extends State<PdfReader> {
               spacing: 8,
               children: [
                 SizedBox(width: 2),
-                PdfPageListener(
-                  controller: controller,
-                  onClicked: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) =>
-                          PdfPageJumpDialog(controller: controller),
-                    );
-                  },
-                ),
+                PdfPageListener(controller: controller),
                 SizedBox(width: 2),
                 // dark mode
                 if (PdfReader.isEnable(PdfReader.darkModeEnableKey))
@@ -401,24 +411,20 @@ class _PdfReaderState extends State<PdfReader> {
                 if (PdfReader.isEnable(PdfReader.zoomInEnableKey))
                   // zoom int
                   PdfZoomIn(controller: controller),
-                if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
-                  PdfZoomListener(controller: controller),
-                if (PdfReader.isEnable(PdfReader.scrollbarEnableKey))
-                  PdfScrollbarTogglerBtn(
-                    controller: controller,
-                    onClicked: () {
-                      config = config.copyWith(
-                        scrollbarEnable: !config.scrollbarEnable,
-                      );
-                    },
-                  ),
-                if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
-                  PdfCacheImageListener(controller: controller),
+                // if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
+                //   PdfZoomIn(controller: controller),
 
-                PdfRenderImageTypeView(controller: controller),
-                PreloadPageView(controller: controller),
+                if (PdfReader.isEnable(PdfReader.scrollbarEnableKey))
+                  PdfScrollbarToggler(controller: controller),
+
+                PdfLowCacheImageListener(controller: controller),
+                PdfHighCacheImageListener(controller: controller),
+                // if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
+                // PdfCacheImageListener(controller: controller),
+                // PdfRenderImageTypeView(controller: controller),
+                // PreloadPageView(controller: controller),
                 PdfVisiableCachedPageView(controller: controller),
-                PdfThreadLabelView(controller: controller),
+                // PdfThreadLabelView(controller: controller),
               ],
             ),
           ),
