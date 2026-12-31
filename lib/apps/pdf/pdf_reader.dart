@@ -202,21 +202,8 @@ class _PdfReaderState extends State<PdfReader> {
     Navigator.pop<PdfConfig>(context, newCof);
   }
 
-  void showMenu() async {
-    final res = await showModalBottomSheet<PdfConfig>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: 180,
-            maxHeight: MediaQuery.of(context).size.height * .8,
-          ),
-          child: PdfConfigMenu(config: config),
-        ),
-      ),
-    );
+  void showMenu(BuildContext ctx) async {
+    final res = await PdfConfigMenu.show(ctx, config: config);
     if (res != null) {
       config = res;
       // controller.action.scrollbarEnable(res.scrollbarEnable);
@@ -234,23 +221,25 @@ class _PdfReaderState extends State<PdfReader> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onDoubleTap: existsFullscreen,
-      onLongPress: showMenu,
-      onSecondaryTap: showMenu,
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          saveConfig();
-        },
-        child: Theme(
-          data: currentTheme,
-          child: Builder(
-            builder: (context) {
-              final col = Theme.of(context).colorScheme;
-              return _body(col);
+    return Theme(
+      data: currentTheme,
+      child: Builder(
+        builder: (ctx) => GestureDetector(
+          onDoubleTap: existsFullscreen,
+          onLongPress: () => showMenu(ctx),
+          onSecondaryTap: () => showMenu(ctx),
+          child: PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+              saveConfig();
             },
+            child: Builder(
+              builder: (context) {
+                final col = Theme.of(context).colorScheme;
+                return _body(col);
+              },
+            ),
           ),
         ),
       ),

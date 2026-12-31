@@ -13,6 +13,24 @@ class PdfConfigMenu extends StatefulWidget {
 
   @override
   State<PdfConfigMenu> createState() => _PdfConfigMenuState();
+
+  static Future<PdfConfig?> show(
+    BuildContext context, {
+    required PdfConfig config,
+  }) => showModalBottomSheet<PdfConfig>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: 180,
+          maxHeight: MediaQuery.of(context).size.height * .8,
+        ),
+        child: PdfConfigMenu(config: config),
+      ),
+    ),
+  );
 }
 
 class _PdfConfigMenuState extends State<PdfConfigMenu> {
