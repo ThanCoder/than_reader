@@ -401,8 +401,6 @@ class _PdfReaderState extends State<PdfReader> {
                 if (PdfReader.isEnable(PdfReader.scrollbarEnableKey))
                   PdfScrollbarToggler(controller: controller),
 
-                PdfLowCacheImageListener(controller: controller),
-                PdfHighCacheImageListener(controller: controller),
                 if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
                   PdfLowCacheImageListener(controller: controller),
                 if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
