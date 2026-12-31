@@ -393,10 +393,12 @@ class _PdfReaderState extends State<PdfReader> {
                 if (PdfReader.isEnable(PdfReader.zoomOutEnableKey))
                   // zoom out
                   PdfZoomOut(controller: controller),
+                // zoom int
                 if (PdfReader.isEnable(PdfReader.zoomInEnableKey))
-                  // zoom int
-                  if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
-                    PdfZoomListener(controller: controller),
+                  PdfZoomIn(controller: controller),
+                // zoom lable
+                if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
+                  PdfZoomListener(controller: controller),
 
                 if (PdfReader.isEnable(PdfReader.scrollbarEnableKey))
                   PdfScrollbarToggler(controller: controller),
