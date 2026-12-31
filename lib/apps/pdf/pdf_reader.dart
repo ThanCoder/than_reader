@@ -184,7 +184,7 @@ class _PdfReaderState extends State<PdfReader> {
       scrollbarEnable: state.scrollbarConfig.enable,
       zoom: state.zoom,
       preloadPageCount: state.showVisiblePagesPreloadCount,
-      // renderImageType: state.renderImageType,
+      renderImageType: state.renderImageType,
       type: config.type == .unknown ? .pdf : null,
     );
     await PdfReader.cf.writeAll();
@@ -270,20 +270,13 @@ class _PdfReaderState extends State<PdfReader> {
               backgroundColor: col.surface,
               foregroundColor: col.onSurface,
             ),
-      endDrawer: !controller.isAttached
-          ? null
-          : StreamBuilder(
-              stream: controller.stream.pageChanged,
-              builder: (context, asyncSnapshot) {
-                return PdfReaderBookmarkDrawer(
-                  config: config,
-                  currentPage: controller.state.currentPage,
-                  onClicked: (page) {
-                    controller.action.addEvent(.jumpPage(page));
-                  },
-                );
-              },
-            ),
+      endDrawer: PdfReaderBookmarkDrawer(
+        config: config,
+        currentPage: controller.state.currentPage,
+        onClicked: (page) {
+          controller.action.addEvent(.jumpPage(page));
+        },
+      ),
       body: Stack(
         children: [
           Positioned.fill(
@@ -313,16 +306,8 @@ class _PdfReaderState extends State<PdfReader> {
           controller: controller,
           uiBuilder: .new(
             widgetBuilder: .new(
-              footerBuilder: (context, pageItem) => Container(
-                width: pageItem.width,
-                color: Colors.white,
-                child: Center(
-                  child: Text(
-                    'Page: ${pageItem.pageIndex + 1}',
-                    style: TextStyle(color: Colors.black),
-                  ),
-                ),
-              ),
+              footerBuilder: defaultFooterBuilder,
+              scrollbarBuilder: defaultScrollbarBuilder,
             ),
             eventBuilder: .new(
               onKeyEventAfterConfig: (node, event) {
@@ -410,19 +395,20 @@ class _PdfReaderState extends State<PdfReader> {
                   PdfZoomOut(controller: controller),
                 if (PdfReader.isEnable(PdfReader.zoomInEnableKey))
                   // zoom int
-                  PdfZoomIn(controller: controller),
-                // if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
-                //   PdfZoomIn(controller: controller),
+                  if (PdfReader.isEnable(PdfReader.zoomLableEnableKey))
+                    PdfZoomListener(controller: controller),
 
                 if (PdfReader.isEnable(PdfReader.scrollbarEnableKey))
                   PdfScrollbarToggler(controller: controller),
 
                 PdfLowCacheImageListener(controller: controller),
                 PdfHighCacheImageListener(controller: controller),
-                // if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
-                // PdfCacheImageListener(controller: controller),
+                if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
+                  PdfLowCacheImageListener(controller: controller),
+                if (PdfReader.isEnable(PdfReader.cacheLableEnableKey))
+                  PdfHighCacheImageListener(controller: controller),
                 // PdfRenderImageTypeView(controller: controller),
-                // PreloadPageView(controller: controller),
+                // PdfPreloadPageView(controller: controller),
                 PdfVisiableCachedPageView(controller: controller),
                 // PdfThreadLabelView(controller: controller),
               ],
